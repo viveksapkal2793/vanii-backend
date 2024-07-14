@@ -1,0 +1,17 @@
+declare namespace NodeJS {
+    interface ProcessEnv {
+        CORS_ORIGIN: string;
+        PORT: string;
+        MONGODB_URI: string;
+        ACCESS_TOKEN_SECRET: string;
+        ACCESS_TOKEN_EXPIRY: string;
+        OTPLESS_CLIENT_ID: string;
+        OTPLESS_CLIENT_SECRET: string;
+    }
+}
+
+
+
+
+
+
