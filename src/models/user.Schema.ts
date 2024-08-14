@@ -1,22 +1,22 @@
 import mongoose, { Document, Schema } from "mongoose";
 import jwt from "jsonwebtoken";
 
-interface Session {
-    sessionId: string;
-}
-
 interface UserInterface extends Document {
-    _id : mongoose.Types.ObjectId
-    username: string;
+    _id: mongoose.Types.ObjectId;
+    fullname: string;
+    email: string;
     phone: string;
     isVerified: boolean;
-    sessions: Session[];
-    password : string;
+    password: string;
     generateAccessToken: () => string;
 }
 
 const userSchema = new Schema<UserInterface>({
-    username: {
+    fullname: {
+        type: String,
+        required: true
+    },
+    email: {
         type: String,
         required: true
     },
@@ -29,18 +29,9 @@ const userSchema = new Schema<UserInterface>({
         type: Boolean,
         default: false
     },
-    password : {
-        type : String,
-        required : true
-    },
-    sessions: {
-        type: [{
-            sessionId: {
-                type: String,
-                required: true
-            }
-        }],
-        default: []
+    password: {
+        type: String,
+        required: true
     }
 }, { timestamps: true });
 
@@ -61,8 +52,19 @@ userSchema.methods.generateAccessToken = function() {
     }
 }
 
+export const User = mongoose.model<UserInterface>("User", userSchema);
 
 
+interface SessionInterface extends Document {
+    user: mongoose.Types.ObjectId;
+}
 
-export const User = mongoose.model<UserInterface>("User", userSchema)
+const sessionSchema = new Schema<SessionInterface>({
+    user: {
+        type: Schema.Types.ObjectId,
+        ref: 'User',
+        required: true
+    }
+}, { timestamps: true });
 
+export const Session = mongoose.model<SessionInterface>("Session", sessionSchema);

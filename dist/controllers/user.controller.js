@@ -12,7 +12,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.getAllSessions = exports.sessionHandler = exports.loginHandler = exports.resendOTPHandler = exports.verifyOTPHandler = exports.registerUserHandler = void 0;
+exports.getUserProfile = exports.getAllSessions = exports.sessionHandler = exports.logoutHandler = exports.loginHandler = exports.resendOTPHandler = exports.verifyOTPHandler = exports.registerUserHandler = void 0;
 const user_Schema_1 = require("../models/user.Schema");
 const apiResponse_1 = __importDefault(require("../utils/apiResponse"));
 const apiError_1 = __importDefault(require("../utils/apiError"));
@@ -45,7 +45,7 @@ const registerUserHandler = (req, res) => __awaiter(void 0, void 0, void 0, func
         if (!validate.success) {
             return res.status(400).json(new apiError_1.default(400, JSON.parse(validate.error.message)[0].message));
         }
-        const { username, phone, password } = body;
+        const { fullname, email, phone, password } = body;
         const hashedPassword = yield bcryptjs_1.default.hash(password, 10);
         let existingUser = yield ((_a = user_Schema_1.User.findOne({ phone })) === null || _a === void 0 ? void 0 : _a.select("-password"));
         if (existingUser) {
@@ -53,14 +53,16 @@ const registerUserHandler = (req, res) => __awaiter(void 0, void 0, void 0, func
                 return res.status(400).json(new apiError_1.default(400, "User already exists"));
             }
             else {
-                existingUser.username = username;
+                existingUser.fullname = fullname;
+                existingUser.email = email;
                 existingUser.password = hashedPassword;
                 yield existingUser.save({ validateBeforeSave: false });
             }
         }
         else {
             const newUser = yield user_Schema_1.User.create({
-                username,
+                fullname,
+                email,
                 phone,
                 password: hashedPassword
             });
@@ -93,7 +95,8 @@ const verifyOTPHandler = (req, res) => __awaiter(void 0, void 0, void 0, functio
             return res.status(400).json(new apiResponse_1.default(400, { isOTPVerified }, reason));
         }
         const user = yield ((_b = user_Schema_1.User.findOneAndUpdate({ phone }, { isVerified: true }, { new: true })) === null || _b === void 0 ? void 0 : _b.select("-password -refreshToken -sessions"));
-        return res.status(200).json(new apiResponse_1.default(200, { isOTPVerified, userDetails: user }, "User verification successfull"));
+        const accessToken = user === null || user === void 0 ? void 0 : user.generateAccessToken();
+        return res.status(200).cookie("AccessToken", accessToken).json(new apiResponse_1.default(200, { isOTPVerified, userDetails: user }, "User verification successfull"));
     }
     catch (error) {
         console.log("Error during OTP verification:", error.message);
@@ -130,9 +133,9 @@ const loginHandler = (req, res) => __awaiter(void 0, void 0, void 0, function* (
         if (!validate.success) {
             return res.status(400).json(new apiError_1.default(400, validate.error.message));
         }
-        const { phone, password } = body;
+        const { email, password } = body;
         const user = yield user_Schema_1.User.findOne({
-            phone
+            email
         });
         if (!user || !user.isVerified) {
             return res.status(400).json(new apiError_1.default(400, "User does not exist"));
@@ -146,21 +149,65 @@ const loginHandler = (req, res) => __awaiter(void 0, void 0, void 0, function* (
         }
         const accessToken = yield generateToken(user._id);
         const returnUser = yield user_Schema_1.User.findById(user._id).select("-password");
-        res.status(200).cookie("AccessToken", accessToken).json(new apiResponse_1.default(200, returnUser, "User logged in successfully"));
+        res.status(200)
+            .cookie("AccessToken", accessToken, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 24 * 60 * 60 * 1000 // 1 day
+        })
+            .json(new apiResponse_1.default(200, { returnUser, accessToken }, "User logged in successfully"));
     }
     catch (error) {
         console.log("Error in loggingHandler " + error.message);
-        return res.status(400).json(new apiError_1.default(500, "Error from backend"));
+        return res.status(500).json(new apiError_1.default(500, "Error from backend"));
     }
 });
 exports.loginHandler = loginHandler;
+const logoutHandler = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const user = req.user;
+        if (!user) {
+            return res.status(403).json(new apiError_1.default(403, "User not authenticated"));
+        }
+        res.cookie('AccessToken', '', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            expires: new Date(0),
+            sameSite: 'strict'
+        });
+        return res.status(200).clearCookie("AccessToken").json(new apiResponse_1.default(200, {}, "User logged out successfully"));
+    }
+    catch (error) {
+        console.error("Error in logout ", error.message);
+        return res.status(500).clearCookie("AccessToken").json(new apiResponse_1.default(200, {}, "User logged out successfully"));
+    }
+});
+exports.logoutHandler = logoutHandler;
+const getUserProfile = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    try {
+        const user_id = yield req.user._id;
+        if (!user_id) {
+            return res.status(403).json(new apiError_1.default(403, "User not authenticated"));
+        }
+        const user = yield user_Schema_1.User.findOne({
+            _id: user_id
+        }).select("-password");
+        return new apiResponse_1.default(200, { user }, "User details success");
+    }
+    catch (error) {
+        console.log("Error in getUserProfile " + error.message);
+        return res.status(500).json(new apiError_1.default(500, "Error from backend"));
+    }
+});
+exports.getUserProfile = getUserProfile;
 const sessionHandler = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const user = req.user;
-        const sessionId = user._id + Date.now();
-        user.sessions.push({ sessionId: sessionId });
-        yield user.save();
-        return res.status(200).json(new apiResponse_1.default(200, { sessionId }, "Session created successfully"));
+        const session = user_Schema_1.Session.create({
+            user: user._id
+        });
+        return new apiResponse_1.default(200, { session }, "Session created successfully");
     }
     catch (error) {
         console.log("Error in sessionHandler:", error.message);
@@ -174,7 +221,9 @@ const getAllSessions = (req, res) => __awaiter(void 0, void 0, void 0, function*
         if (!user) {
             return res.status(403).json(new apiError_1.default(403, "User not authenticated"));
         }
-        const sessions = user.sessions;
+        const sessions = user_Schema_1.Session.find({
+            user: user._id
+        });
         return res.status(200).json(new apiResponse_1.default(200, { sessions }, "Sessions retrieved successfully"));
     }
     catch (error) {

@@ -7,6 +7,7 @@ declare namespace NodeJS {
         ACCESS_TOKEN_EXPIRY: string;
         OTPLESS_CLIENT_ID: string;
         OTPLESS_CLIENT_SECRET: string;
+        NODE_ENV : string
     }
 }
 

@@ -25,6 +25,7 @@ const verificationMiddleware = (req, res, next) => __awaiter(void 0, void 0, voi
             return res.status(403).json(new apiError_1.default(403, "Authorization header is missing or invalid"));
         }
         const token = authorizationHeader.split(' ')[1];
+        console.log(token);
         const decoded = jsonwebtoken_1.default.verify(token, process.env.ACCESS_TOKEN_SECRET);
         const userId = decoded._id;
         const user = yield user_Schema_1.User.findById(userId);

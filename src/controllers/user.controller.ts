@@ -1,4 +1,4 @@
-import { User } from "../models/user.Schema";
+import { User,Session } from "../models/user.Schema";
 import { Request, Response } from "express";
 import ApiResponse from "../utils/apiResponse";
 import ApiError from "../utils/apiError";
@@ -36,7 +36,7 @@ const registerUserHandler = async (req: Request, res: Response) => {
             return res.status(400).json(new ApiError(400, JSON.parse(validate.error.message)[0].message));
         }
 
-        const { username, phone, password } = body;
+        const { fullname,email, phone, password } = body;
         const hashedPassword = await bcrypt.hash(password, 10);
         let existingUser = await User.findOne({ phone })?.select("-password");
 
@@ -44,13 +44,15 @@ const registerUserHandler = async (req: Request, res: Response) => {
             if (existingUser.isVerified) {
                 return res.status(400).json(new ApiError(400, "User already exists"));
             } else {
-                existingUser.username = username;
+                existingUser.fullname = fullname;
+                existingUser.email = email
                 existingUser.password = hashedPassword;
                 await existingUser.save({ validateBeforeSave: false });
             }
         } else {
             const newUser = await User.create({
-                username,
+                fullname,
+                email,
                 phone,
                 password: hashedPassword
             });
@@ -126,6 +128,9 @@ const resendOTPHandler = async (req: Request, res: Response) => {
 };
 
 
+
+
+
 const loginHandler = async (req : Request , res : Response) => {
     try {
         const body = req.body
@@ -135,9 +140,9 @@ const loginHandler = async (req : Request , res : Response) => {
                 new ApiError(400,validate.error.message)
             )
         }
-        const {phone,password} = body
+        const {email,password} = body
         const user = await User.findOne({
-            phone
+            email
         })
         if(!user || !user.isVerified){
             return res.status(400).json(
@@ -154,31 +159,80 @@ const loginHandler = async (req : Request , res : Response) => {
         }
         const accessToken = await generateToken(user._id)
         const returnUser = await User.findById(user._id).select("-password")
-        res.status(200).cookie("AccessToken",accessToken).json(
-            new ApiResponse(200,returnUser,"User logged in successfully")
-        )
+        res.status(200)
+           .cookie("AccessToken", accessToken, {
+               httpOnly: true,
+               secure: process.env.NODE_ENV === 'production',
+               sameSite: 'strict',
+               maxAge: 24 * 60 * 60 * 1000 // 1 day
+           })
+           .json(new ApiResponse(200, returnUser, "User logged in successfully"));
         
     } catch (error : any) {
         console.log("Error in loggingHandler " + error.message)
-        return res.status(400).json(
+        return res.status(500).json(
             new ApiError(500,"Error from backend")
         ) 
     }
 }
 
 
+const logoutHandler = async (req : Request , res : Response) => {
+    try {
+        const user = req.user
+        if (!user) {
+            return res.status(403).json(
+                new ApiError(403, "User not authenticated")
+            );
+        }
+        res.cookie('AccessToken', '', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            expires: new Date(0),
+            sameSite: 'strict'
+        });
+        return res.status(200).clearCookie("AccessToken").json(
+            new ApiResponse(200,{},"User logged out successfully")
+        )
+    } catch (error : any) {
+        console.error("Error in logout ",error.message)
+        return res.status(500).clearCookie("AccessToken").json(
+            new ApiResponse(200,{},"User logged out successfully")
+        )
+    }
+}
+
+
+
+const getUserProfile = async (req : Request , res: Response) => {
+    try {
+        const user_id = await req.user._id
+        if (!user_id) {
+            return res.status(403).json(
+                new ApiError(403, "User not authenticated")
+            );
+        }
+        const user = await User.findOne({
+            _id : user_id
+        }).select("-password")
+        return new ApiResponse(200,{user},"User details success")
+    } catch (error : any) {
+        console.log("Error in getUserProfile " + error.message)
+        return res.status(500).json(
+            new ApiError(500,"Error from backend")
+        ) 
+    }
+
+}
+
+
 const sessionHandler = async (req: Request, res: Response) => {
     try {
             const user = req.user
-            const sessionId = user._id + Date.now()
-
-            user.sessions.push({ sessionId: sessionId });
-            await user.save();
-
-            return res.status(200).json(
-                new ApiResponse(200, {sessionId} , "Session created successfully")
-            );
-
+            const session = Session.create({
+                user : user._id
+            })
+            return new ApiResponse(200,{session},"Session created successfully")
         } 
     catch (error: any) {
         console.log("Error in sessionHandler:", error.message);
@@ -197,7 +251,9 @@ const getAllSessions = async (req: Request, res: Response) => {
             );
         }
 
-        const sessions = user.sessions;
+        const sessions = Session.find({
+            user : user._id
+        })
 
         return res.status(200).json(
             new ApiResponse(200, { sessions }, "Sessions retrieved successfully")
@@ -212,4 +268,4 @@ const getAllSessions = async (req: Request, res: Response) => {
 
 
 
-export { registerUserHandler, verifyOTPHandler, resendOTPHandler , loginHandler, sessionHandler, getAllSessions };
+export { registerUserHandler, verifyOTPHandler, resendOTPHandler , loginHandler, logoutHandler, sessionHandler, getAllSessions, getUserProfile };

@@ -26,11 +26,15 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.User = void 0;
+exports.Session = exports.User = void 0;
 const mongoose_1 = __importStar(require("mongoose"));
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const userSchema = new mongoose_1.Schema({
-    username: {
+    fullname: {
+        type: String,
+        required: true
+    },
+    email: {
         type: String,
         required: true
     },
@@ -46,15 +50,6 @@ const userSchema = new mongoose_1.Schema({
     password: {
         type: String,
         required: true
-    },
-    sessions: {
-        type: [{
-                sessionId: {
-                    type: String,
-                    required: true
-                }
-            }],
-        default: []
     }
 }, { timestamps: true });
 userSchema.methods.generateAccessToken = function () {
@@ -72,3 +67,11 @@ userSchema.methods.generateAccessToken = function () {
     }
 };
 exports.User = mongoose_1.default.model("User", userSchema);
+const sessionSchema = new mongoose_1.Schema({
+    user: {
+        type: mongoose_1.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true
+    }
+}, { timestamps: true });
+exports.Session = mongoose_1.default.model("Session", sessionSchema);
