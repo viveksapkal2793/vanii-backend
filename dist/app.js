@@ -11,6 +11,7 @@ const dotenv_1 = __importDefault(require("dotenv"));
 dotenv_1.default.config({ path: "./.env" });
 const app = (0, express_1.default)();
 exports.app = app;
+console.log(process.env.CORS_ORIGIN);
 app.use((0, cors_1.default)({
     origin: process.env.CORS_ORIGIN,
     credentials: true

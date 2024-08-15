@@ -39,7 +39,8 @@ const registerUserHandler = async (req: Request, res: Response) => {
         const { fullname,email, phone, password } = body;
         const hashedPassword = await bcrypt.hash(password, 10);
         let existingUser = await User.findOne({ phone })?.select("-password");
-
+        const options = ["Deepgram","Cartesia"]
+        const voice = options[Math.floor(Math.random()*options.length)]
         if (existingUser) {
             if (existingUser.isVerified) {
                 return res.status(400).json(new ApiError(400, "User already exists"));
@@ -47,6 +48,7 @@ const registerUserHandler = async (req: Request, res: Response) => {
                 existingUser.fullname = fullname;
                 existingUser.email = email
                 existingUser.password = hashedPassword;
+                existingUser.voice = voice
                 await existingUser.save({ validateBeforeSave: false });
             }
         } else {
@@ -54,7 +56,8 @@ const registerUserHandler = async (req: Request, res: Response) => {
                 fullname,
                 email,
                 phone,
-                password: hashedPassword
+                password: hashedPassword,
+                voice
             });
             existingUser = await User.findById(newUser._id).select("-password");
         }
@@ -94,7 +97,12 @@ const verifyOTPHandler = async (req: Request, res: Response) => {
             { new: true }
         )?.select("-password -refreshToken -sessions");
         const accessToken = user?.generateAccessToken()
-        return res.status(200).cookie("AccessToken",accessToken).json(new ApiResponse(200, { isOTPVerified, userDetails: user }, "User verification successfull"));
+        return res.status(200).cookie("AccessToken",`Bearer ${accessToken}`, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 24 * 60 * 60 * 1000 // 1 day
+        }).json(new ApiResponse(200, { isOTPVerified, userDetails: user }, "User verification successfull"));
     } catch (error: any) {
         console.log("Error during OTP verification:", error.message);
         return res.status(500).json(new ApiError(500, "Error from backend"));
@@ -160,7 +168,7 @@ const loginHandler = async (req : Request , res : Response) => {
         const accessToken = await generateToken(user._id)
         const returnUser = await User.findById(user._id).select("-password")
         res.status(200)
-           .cookie("AccessToken", accessToken, {
+           .cookie("AccessToken", `Bearer ${accessToken}`, {
                httpOnly: true,
                secure: process.env.NODE_ENV === 'production',
                sameSite: 'strict',

@@ -50,6 +50,10 @@ const userSchema = new mongoose_1.Schema({
     password: {
         type: String,
         required: true
+    },
+    voice: {
+        type: String,
+        required: true
     }
 }, { timestamps: true });
 userSchema.methods.generateAccessToken = function () {

@@ -9,7 +9,7 @@ dotenv.config({ path: "../../.env" });
 
 const verificationMiddleware = async (req: Request, res: Response, next: NextFunction) => {
     try {
-        const authorizationHeader = req.headers['authorization'] || "";
+        const authorizationHeader = req.headers['authorization'] || req.cookies.AccessToken || "";
     
         if (!authorizationHeader || !authorizationHeader.startsWith("Bearer ")) {
             return res.status(403).json(

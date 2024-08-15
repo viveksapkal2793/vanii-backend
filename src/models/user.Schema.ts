@@ -8,6 +8,7 @@ interface UserInterface extends Document {
     phone: string;
     isVerified: boolean;
     password: string;
+    voice : string;
     generateAccessToken: () => string;
 }
 
@@ -32,6 +33,10 @@ const userSchema = new Schema<UserInterface>({
     password: {
         type: String,
         required: true
+    },
+    voice : {
+        type : String,
+        required : true
     }
 }, { timestamps: true });
 

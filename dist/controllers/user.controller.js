@@ -48,6 +48,8 @@ const registerUserHandler = (req, res) => __awaiter(void 0, void 0, void 0, func
         const { fullname, email, phone, password } = body;
         const hashedPassword = yield bcryptjs_1.default.hash(password, 10);
         let existingUser = yield ((_a = user_Schema_1.User.findOne({ phone })) === null || _a === void 0 ? void 0 : _a.select("-password"));
+        const options = ["Deepgram", "Cartesia"];
+        const voice = options[Math.floor(Math.random() * options.length)];
         if (existingUser) {
             if (existingUser.isVerified) {
                 return res.status(400).json(new apiError_1.default(400, "User already exists"));
@@ -56,6 +58,7 @@ const registerUserHandler = (req, res) => __awaiter(void 0, void 0, void 0, func
                 existingUser.fullname = fullname;
                 existingUser.email = email;
                 existingUser.password = hashedPassword;
+                existingUser.voice = voice;
                 yield existingUser.save({ validateBeforeSave: false });
             }
         }
@@ -64,7 +67,8 @@ const registerUserHandler = (req, res) => __awaiter(void 0, void 0, void 0, func
                 fullname,
                 email,
                 phone,
-                password: hashedPassword
+                password: hashedPassword,
+                voice
             });
             existingUser = yield user_Schema_1.User.findById(newUser._id).select("-password");
         }
@@ -156,7 +160,7 @@ const loginHandler = (req, res) => __awaiter(void 0, void 0, void 0, function* (
             sameSite: 'strict',
             maxAge: 24 * 60 * 60 * 1000 // 1 day
         })
-            .json(new apiResponse_1.default(200, { returnUser, accessToken }, "User logged in successfully"));
+            .json(new apiResponse_1.default(200, returnUser, "User logged in successfully"));
     }
     catch (error) {
         console.log("Error in loggingHandler " + error.message);
