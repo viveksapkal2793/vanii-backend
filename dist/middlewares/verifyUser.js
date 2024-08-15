@@ -20,7 +20,7 @@ const dotenv_1 = __importDefault(require("dotenv"));
 dotenv_1.default.config({ path: "../../.env" });
 const verificationMiddleware = (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const authorizationHeader = req.headers['authorization'] || "";
+        const authorizationHeader = req.headers['authorization'] || req.cookies.AccessToken || "";
         if (!authorizationHeader || !authorizationHeader.startsWith("Bearer ")) {
             return res.status(403).json(new apiError_1.default(403, "Authorization header is missing or invalid"));
         }

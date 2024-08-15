@@ -100,7 +100,12 @@ const verifyOTPHandler = (req, res) => __awaiter(void 0, void 0, void 0, functio
         }
         const user = yield ((_b = user_Schema_1.User.findOneAndUpdate({ phone }, { isVerified: true }, { new: true })) === null || _b === void 0 ? void 0 : _b.select("-password -refreshToken -sessions"));
         const accessToken = user === null || user === void 0 ? void 0 : user.generateAccessToken();
-        return res.status(200).cookie("AccessToken", accessToken).json(new apiResponse_1.default(200, { isOTPVerified, userDetails: user }, "User verification successfull"));
+        return res.status(200).cookie("AccessToken", `Bearer ${accessToken}`, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 24 * 60 * 60 * 1000 // 1 day
+        }).json(new apiResponse_1.default(200, { isOTPVerified, userDetails: user }, "User verification successfull"));
     }
     catch (error) {
         console.log("Error during OTP verification:", error.message);
@@ -154,7 +159,7 @@ const loginHandler = (req, res) => __awaiter(void 0, void 0, void 0, function* (
         const accessToken = yield generateToken(user._id);
         const returnUser = yield user_Schema_1.User.findById(user._id).select("-password");
         res.status(200)
-            .cookie("AccessToken", accessToken, {
+            .cookie("AccessToken", `Bearer ${accessToken}`, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'strict',

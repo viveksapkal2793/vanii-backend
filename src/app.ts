@@ -32,8 +32,10 @@ app.use(
 app.use(cookieParser())
 
 import userRouter from "./routes/user.routes";
+import healthRouter from "./routes/health.routes"
 
 app.use("/api/v1/user",userRouter)
+app.use("/api/v1/health-check",healthRouter)
 
 
 export {app}
