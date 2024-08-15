@@ -1,7 +1,7 @@
 declare namespace NodeJS {
     interface ProcessEnv {
         CORS_ORIGIN: string;
-        PORT: string;
+        PORT: number;
         MONGODB_URI: string;
         ACCESS_TOKEN_SECRET: string;
         ACCESS_TOKEN_EXPIRY: string;
