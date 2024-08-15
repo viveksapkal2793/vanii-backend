@@ -14,7 +14,7 @@ connectDB().then(() =>{
         console.log("Error in app")
         throw(error)
     })
-    app.listen(port , () =>{
+    app.listen(port ,host='0.0.0.0', () =>{
         console.log("App is listening at port " + port)
     })
     
