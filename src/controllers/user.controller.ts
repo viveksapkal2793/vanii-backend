@@ -199,7 +199,7 @@ const logoutHandler = async (req : Request , res : Response) => {
             expires: new Date(0),
             sameSite: 'strict'
         });
-        return res.status(200).clearCookie("AccessToken").json(
+        return res.status(200).json(
             new ApiResponse(200,{},"User logged out successfully")
         )
     } catch (error : any) {
