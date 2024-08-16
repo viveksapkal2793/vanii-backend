@@ -196,13 +196,13 @@ exports.logoutHandler = logoutHandler;
 const getUserProfile = (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
         const user_id = yield req.user._id;
+        // console.log("User id from getUserProfile")
+        // console.log(user_id)
         if (!user_id) {
             return res.status(403).json(new apiError_1.default(403, "User not authenticated"));
         }
-        const user = yield user_Schema_1.User.findOne({
-            _id: user_id
-        }).select("-password");
-        return new apiResponse_1.default(200, { user }, "User details success");
+        const user = yield user_Schema_1.User.findById(user_id).select("-password");
+        return res.status(200).json(new apiResponse_1.default(200, { user }, "User details fetched successfully"));
     }
     catch (error) {
         console.log("Error in getUserProfile " + error.message);

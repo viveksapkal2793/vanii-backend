@@ -215,15 +215,17 @@ const logoutHandler = async (req : Request , res : Response) => {
 const getUserProfile = async (req : Request , res: Response) => {
     try {
         const user_id = await req.user._id
+        // console.log("User id from getUserProfile")
+        // console.log(user_id)
         if (!user_id) {
             return res.status(403).json(
                 new ApiError(403, "User not authenticated")
             );
         }
-        const user = await User.findOne({
-            _id : user_id
-        }).select("-password")
-        return new ApiResponse(200,{user},"User details success")
+        const user = await User.findById(user_id).select("-password")
+        return res.status(200).json(
+            new ApiResponse(200,{user},"User details fetched successfully")
+        )
     } catch (error : any) {
         console.log("Error in getUserProfile " + error.message)
         return res.status(500).json(
