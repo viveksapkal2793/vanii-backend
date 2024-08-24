@@ -3,6 +3,7 @@ import cookieParser from "cookie-parser"
 import cors from "cors"
 import dotenv from "dotenv"
 import {rateLimit} from "express-rate-limit"
+import ApiError from "./utils/apiError"
 dotenv.config({path : "./.env"})
 
 
@@ -12,7 +13,7 @@ const limiter = rateLimit({
 	standardHeaders: 'draft-7', // draft-6: `RateLimit-*` headers; draft-7: combined `RateLimit` header
 	legacyHeaders: false, // Disable the `X-RateLimit-*` headers.
 	// store: ... , // Redis, Memcached, etc. See below.
-    message : "Rate limit exceeded",
+    message : new ApiError(400,"Rate limit excedded"),
     statusCode : 400
 })
 
