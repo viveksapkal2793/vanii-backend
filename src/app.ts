@@ -2,11 +2,27 @@ import express from "express"
 import cookieParser from "cookie-parser"
 import cors from "cors"
 import dotenv from "dotenv"
+import {rateLimit} from "express-rate-limit"
 dotenv.config({path : "./.env"})
+
+
+const limiter = rateLimit({
+	windowMs: 60 * 1000, 
+	limit: 3, 
+	standardHeaders: 'draft-7', // draft-6: `RateLimit-*` headers; draft-7: combined `RateLimit` header
+	legacyHeaders: false, // Disable the `X-RateLimit-*` headers.
+	// store: ... , // Redis, Memcached, etc. See below.
+    message : "Rate limit exceeded",
+    statusCode : 400
+})
 
 const app = express()
 
 console.log(process.env.CORS_ORIGIN)
+
+
+
+app.use(limiter)
 
 app.use(cors(
     {
