@@ -157,14 +157,15 @@ const loginHandler = async (req : Request , res : Response) => {
                 new ApiError(400,"User does not exist")
             ) 
         }
-        try {
-            await bcrypt.compare(password,user.password)
-        } catch (error) {
-            console.log(error)
-            return res.status(400).json(
-                new ApiError(400,"Incorrect password entered")
-            )  
-        }
+        
+            const passres = await bcrypt.compare(password,user.password)
+        
+            if(!passres){
+                return res.status(400).json(
+                    new ApiError(400,"Incorrect password entered")
+                ) 
+            }
+            
         const accessToken = await generateToken(user._id)
         const returnUser = await User.findById(user._id).select("-password")
         res.status(200)
@@ -210,6 +211,51 @@ const logoutHandler = async (req : Request , res : Response) => {
     }
 }
 
+
+
+const forgotPassword = async (req: Request, res: Response) => {
+    try {
+        const { phone, newPassword, sendOTP: shouldSendOTP, orderId : otpId, OTP }: { phone: string; newPassword: string | null; sendOTP: boolean; orderId : string | null; OTP : string } = req.body;
+
+        if (shouldSendOTP) {
+            if (!phone) {
+                return res.status(400).json(new ApiError(400, "Phone number is required."));
+            }
+
+            const { orderId } = await sendOTP(phone);
+
+            if (!orderId) {
+                return res.status(500).json(new ApiError(500, "Error from backend side."));
+            }
+
+            return res.status(200).json(new ApiResponse(200, { orderId }, "OTP sent successfully."));
+        } 
+
+        if (!newPassword) {
+            return res.status(400).json(new ApiError(400, "New Password is required."));
+        }
+        if(!otpId){
+            return res.status(400).json(new ApiError(400, "Invalid request"));
+        }
+        const { isOTPVerified, reason } = await verifyOTP(phone, OTP, otpId);
+        
+        if (!isOTPVerified) {
+            return res.status(400).json(new ApiResponse(400, { isOTPVerified }, reason));
+        }
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+        const updatedUser = await User.updateOne(
+            { phone },
+            { password: hashedPassword }
+        ).select("-password");
+
+        return res.status(200).json(new ApiResponse(200, updatedUser, "Password changed successfully."));
+        
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json(new ApiError(500, "Error from backend side."));
+    }
+};
 
 
 const getUserProfile = async (req : Request , res: Response) => {
@@ -278,4 +324,4 @@ const getAllSessions = async (req: Request, res: Response) => {
 
 
 
-export { registerUserHandler, verifyOTPHandler, resendOTPHandler , loginHandler, logoutHandler, sessionHandler, getAllSessions, getUserProfile };
+export { registerUserHandler, verifyOTPHandler, resendOTPHandler , loginHandler, logoutHandler, sessionHandler, getAllSessions, getUserProfile, forgotPassword };
