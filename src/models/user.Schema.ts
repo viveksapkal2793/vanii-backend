@@ -64,6 +64,45 @@ interface SessionInterface extends Document {
     user: mongoose.Types.ObjectId;
 }
 
+
+interface ReviewInterface extends Document {
+    user: mongoose.Types.ObjectId;
+    overallExpirience : number;
+    aiUnderstanding : number;
+    responseQuality : number;
+    conversationQuality : number;
+    review : string
+}
+
+const reviewSchema = new Schema<ReviewInterface>({
+    user: {
+        type: Schema.Types.ObjectId,
+        ref: 'User',
+        required: true
+    },
+    overallExpirience : {
+        type : Number,
+        required : true
+    },
+    aiUnderstanding : {
+        type : Number,
+        required : true
+    },
+    responseQuality : {
+        type : Number,
+        required : true
+    },
+    conversationQuality : {
+        type : Number,
+        required : true
+    },
+    review : {
+        type : String,
+        default : ""
+    }
+})
+
+
 const sessionSchema = new Schema<SessionInterface>({
     user: {
         type: Schema.Types.ObjectId,
@@ -73,3 +112,6 @@ const sessionSchema = new Schema<SessionInterface>({
 }, { timestamps: true });
 
 export const Session = mongoose.model<SessionInterface>("Session", sessionSchema);
+
+
+export const Review = mongoose.model<ReviewInterface>("Review", reviewSchema);

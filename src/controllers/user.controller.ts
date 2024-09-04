@@ -1,4 +1,4 @@
-import { User,Session } from "../models/user.Schema";
+import { User,Session,Review } from "../models/user.Schema";
 import { Request, Response } from "express";
 import ApiResponse from "../utils/apiResponse";
 import ApiError from "../utils/apiError";
@@ -10,6 +10,7 @@ import verifyOTPSchema from "../schema/verifyUserSchema";
 import loginSchema from "../schema/loginSchema";
 import jwt from "jsonwebtoken";
 import { sendOTP, verifyOTP, resendOTP } from "../utils/OTPhelper";
+import reviewSchema from "../schema/reviewSchema"
 
 
 
@@ -324,4 +325,43 @@ const getAllSessions = async (req: Request, res: Response) => {
 
 
 
-export { registerUserHandler, verifyOTPHandler, resendOTPHandler , loginHandler, logoutHandler, sessionHandler, getAllSessions, getUserProfile, forgotPassword };
+const postReview = async (req: Request, res: Response) => {
+    try {
+      const body = req.body;
+      const validateBody = reviewSchema.safeParse(body);
+      console.log(body)
+      console.log(validateBody.error)
+      if (!validateBody.success) {
+        return res.status(400).json(
+          new ApiError(400, validateBody.error.issues[0].message)
+        );
+      }
+  
+      const user = req.user;
+      if (!user || !user._id) {
+        return res.status(401).json(
+          new ApiError(401, "User not authenticated")
+        );
+      }
+  
+      const review = await Review.findOneAndUpdate(
+        { user: user._id },
+        { ...validateBody.data },
+        { upsert: true, new: true }
+      );
+      console.log(review)
+      return res.status(200).json(
+        new ApiResponse(200,{},"Review submitted successfully")
+      );
+  
+    } catch (error) {
+      console.error('Error in postReview:', error);
+      return res.status(500).json(
+        new ApiError(500, "An error occurred while processing your request")
+      );
+    }
+  };
+
+
+
+export { registerUserHandler, verifyOTPHandler, resendOTPHandler , loginHandler, logoutHandler, sessionHandler, getAllSessions, getUserProfile, forgotPassword, postReview };
