@@ -343,11 +343,11 @@ const postReview = async (req: Request, res: Response) => {
           new ApiError(401, "User not authenticated")
         );
       }
-  
+      console.log(user)
       const review = await Review.findOneAndUpdate(
-        { user: user._id },
+        { user : user },
         { ...validateBody.data },
-        { upsert: true, new: true }
+        { upsert: true, new : true }
       );
       console.log(review)
       return res.status(200).json(

@@ -67,7 +67,7 @@ interface SessionInterface extends Document {
 
 interface ReviewInterface extends Document {
     user: mongoose.Types.ObjectId;
-    overallExpirience : number;
+    overallExperience : number;
     aiUnderstanding : number;
     responseQuality : number;
     conversationQuality : number;
@@ -80,7 +80,7 @@ const reviewSchema = new Schema<ReviewInterface>({
         ref: 'User',
         required: true
     },
-    overallExpirience : {
+    overallExperience : {
         type : Number,
         required : true
     },
