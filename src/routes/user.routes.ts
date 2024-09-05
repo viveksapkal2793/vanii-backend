@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { registerUserHandler, verifyOTPHandler, resendOTPHandler, loginHandler, sessionHandler, getAllSessions, getUserProfile, logoutHandler, forgotPassword,postReview } from "../controllers/user.controller";
+import { registerUserHandler, verifyOTPHandler, resendOTPHandler, loginHandler, sessionHandler, getAllSessions, getUserProfile, logoutHandler, forgotPassword,postReview, postOnboarding } from "../controllers/user.controller";
 import {verificationMiddleware} from "../middlewares/verifyUser"
 
 
@@ -19,6 +19,7 @@ router.post("/logout",verificationMiddleware,logoutHandler)
 router.get("/get-sessions",verificationMiddleware,getAllSessions)
 router.get("/get-user",verificationMiddleware,getUserProfile)
 router.post("/post-review",verificationMiddleware,postReview)
+router.post("/post-onboarding",verificationMiddleware, postOnboarding)
 
 
 export default router

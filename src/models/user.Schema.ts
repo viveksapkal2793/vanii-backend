@@ -111,7 +111,63 @@ const sessionSchema = new Schema<SessionInterface>({
     }
 }, { timestamps: true });
 
+interface OnboardingInterface extends Document {
+    user: mongoose.Types.ObjectId;
+    nativeLanguage?: string;
+    languageLevel?: string;
+    goal?: string;
+    purpose?: string;
+    timeToBeDedicated?: string;
+    learningPace?: string;
+    challengingAspect?: string;
+    preferredPracticingWay?: string;
+    additionalText?: string;
+}
+
+const onboardingSchema = new Schema<OnboardingInterface>({
+    user: {
+        type: Schema.Types.ObjectId,
+        ref: 'User',
+        required: true
+    },
+    nativeLanguage: {
+        type: String,
+        required: false
+    },
+    languageLevel: {
+        type: String,
+        required: false
+    },
+    goal: {
+        type: String,
+        required: false
+    },
+    purpose: {
+        type: String,
+        required: false
+    },
+    timeToBeDedicated: {
+        type: String,
+        required: false
+    },
+    learningPace: {
+        type: String,
+        required: false
+    },
+    challengingAspect: {
+        type: String,
+        required: false
+    },
+    preferredPracticingWay: {
+        type: String,
+        required: false
+    },
+    additionalText: {
+        type: String,
+        required: false
+    }
+}, { timestamps: true });
+
 export const Session = mongoose.model<SessionInterface>("Session", sessionSchema);
-
-
+export const Onboarding = mongoose.model<OnboardingInterface>("Onboarding", onboardingSchema);
 export const Review = mongoose.model<ReviewInterface>("Review", reviewSchema);

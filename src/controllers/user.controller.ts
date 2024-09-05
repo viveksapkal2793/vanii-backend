@@ -1,4 +1,4 @@
-import { User,Session,Review } from "../models/user.Schema";
+import { User,Session,Review,Onboarding } from "../models/user.Schema";
 import { Request, Response } from "express";
 import ApiResponse from "../utils/apiResponse";
 import ApiError from "../utils/apiError";
@@ -11,7 +11,7 @@ import loginSchema from "../schema/loginSchema";
 import jwt from "jsonwebtoken";
 import { sendOTP, verifyOTP, resendOTP } from "../utils/OTPhelper";
 import reviewSchema from "../schema/reviewSchema"
-
+import OnboardingSchema from "../schema/OnboardingSchema";
 
 
 // Function to generate access and refresh tokens
@@ -362,6 +362,64 @@ const postReview = async (req: Request, res: Response) => {
     }
   };
 
+// Suggested code may be subject to a license. Learn more: ~LicenseLog:1821815881.
+const postOnboarding = async (req: Request, res: Response) => {
+try {
+    const body = req.body;
 
+    // Validate the request body against the Zod schema
+    const parsedBody = OnboardingSchema.safeParse(body);
 
-export { registerUserHandler, verifyOTPHandler, resendOTPHandler , loginHandler, logoutHandler, sessionHandler, getAllSessions, getUserProfile, forgotPassword, postReview };
+    if (!parsedBody.success) {
+    // Return the first validation error found by Zod
+    return res.status(400).json(
+        new ApiError(400, parsedBody.error.issues[0].message)
+    );
+    }
+
+    const user = req.user;
+
+    if (!user || !user._id) {
+    // If the user is not authenticated, return a 401 error
+    return res.status(401).json(
+        new ApiError(401, "User not authenticated")
+    );
+    }
+
+    // Check if there's already an onboarding entry for this user
+    const existingOnboarding = await Onboarding.findOne({ user: user._id });
+
+    if (existingOnboarding) {
+    // If the user already has onboarding data, update it
+    const updatedOnboarding = await Onboarding.findOneAndUpdate(
+        { user: user._id },
+        { ...parsedBody.data }, // Using validated data
+        { new: true } // Return the updated document
+    );
+
+    return res.status(200).json(
+        new ApiResponse(200, updatedOnboarding, "Onboarding data updated successfully")
+    );
+    } else {
+    // If no previous onboarding data, create a new entry
+    const newOnboarding = new Onboarding({
+        user: user._id,
+        ...parsedBody.data
+    });
+
+    await newOnboarding.save();
+
+    return res.status(201).json(
+        new ApiResponse(201, newOnboarding, "Onboarding data created successfully")
+    );
+    }
+
+} catch (error) {
+    console.error("Error in onboardUser:", error);
+    return res.status(500).json(
+    new ApiError(500, "An error occurred while processing your request")
+    );
+}
+};
+
+export { registerUserHandler, verifyOTPHandler, resendOTPHandler , loginHandler, logoutHandler, sessionHandler, getAllSessions, getUserProfile, forgotPassword, postReview, postOnboarding };
