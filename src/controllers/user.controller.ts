@@ -37,7 +37,7 @@ const registerUserHandler = async (req: Request, res: Response) => {
             return res.status(400).json(new ApiError(400, JSON.parse(validate.error.message)[0].message));
         }
 
-        const { fullname,email, phone, password } = body;
+        const { fullname, phone, password } = body;
         const hashedPassword = await bcrypt.hash(password, 10);
         let existingUser = await User.findOne({ phone })?.select("-password");
         const options = ["Deepgram","Cartesia"]
@@ -47,7 +47,6 @@ const registerUserHandler = async (req: Request, res: Response) => {
                 return res.status(400).json(new ApiError(400, "User already exists"));
             } else {
                 existingUser.fullname = fullname;
-                existingUser.email = email
                 existingUser.password = hashedPassword;
                 existingUser.voice = voice
                 await existingUser.save({ validateBeforeSave: false });
@@ -55,7 +54,6 @@ const registerUserHandler = async (req: Request, res: Response) => {
         } else {
             const newUser = await User.create({
                 fullname,
-                email,
                 phone,
                 password: hashedPassword,
                 voice
@@ -149,9 +147,9 @@ const loginHandler = async (req : Request , res : Response) => {
                 new ApiError(400,validate.error.message)
             )
         }
-        const {email,password} = body
+        const {phone,password} = body
         const user = await User.findOne({
-            email
+            phone
         })
         if(!user || !user.isVerified){
             return res.status(400).json(
