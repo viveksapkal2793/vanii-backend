@@ -17,17 +17,23 @@ const limiter = rateLimit({
     statusCode : 400
 })
 
+const origins = process.env.CORS_ORIGIN
+
+let origin : string | string[] = '*'
+
+if(origins) {
+    origin = origins.split(',')
+}
+
+console.log(origins)
+console.log(origin)
+
 const app = express()
-
-console.log(process.env.CORS_ORIGIN)
-
-
-
 app.use(limiter)
 
 app.use(cors(
     {
-        origin : process.env.CORS_ORIGIN,
+        origin : origin,
         credentials : true
     }
 ))
