@@ -4,7 +4,6 @@ import jwt from "jsonwebtoken";
 interface UserInterface extends Document {
     _id: mongoose.Types.ObjectId;
     fullname: string;
-    email: string;
     phone: string;
     isVerified: boolean;
     password: string;
@@ -14,10 +13,6 @@ interface UserInterface extends Document {
 
 const userSchema = new Schema<UserInterface>({
     fullname: {
-        type: String,
-        required: true
-    },
-    email: {
         type: String,
         required: true
     },
