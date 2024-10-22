@@ -1,16 +1,16 @@
-import dotenv from "dotenv"
-
-
-dotenv.config({ path: "../../.env" });
-
+import { OTPLESS_CLIENT_ID,OTPLESS_CLIENT_SECRET } from "../constant.js";
 
 
 // Headers for OTP API requests
 const headers: HeadersInit = {
-    'clientId': process.env.OTPLESS_CLIENT_ID,
-    'clientSecret': process.env.OTPLESS_CLIENT_SECRET,
+    'clientId': OTPLESS_CLIENT_ID,
+    'clientSecret': OTPLESS_CLIENT_SECRET,
     'Content-Type': 'application/json'
 };
+console.log("I am client ID")
+console.log(OTPLESS_CLIENT_ID)
+
+// console.log(process.env.OTPLESS_CLIENT_ID)
 
 interface RequestData {
     phoneNumber: string;
@@ -39,6 +39,7 @@ const sendOTP = async (phone: string) => {
         });
 
         const result = await response.json();
+        console.log(result)
         return result;
     } catch (error) {
         console.error('Error in sendOTP:', error);

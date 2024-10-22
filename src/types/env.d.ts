@@ -7,7 +7,10 @@ declare namespace NodeJS {
         ACCESS_TOKEN_EXPIRY: string;
         OTPLESS_CLIENT_ID: string;
         OTPLESS_CLIENT_SECRET: string;
-        NODE_ENV : string
+        NODE_ENV : string;
+        LIVEKIT_URL : string;
+        LIVEKIT_API_KEY : string;
+        LIVEKIT_API_SECRET : string
     }
 }
 

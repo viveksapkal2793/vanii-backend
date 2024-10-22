@@ -1,10 +1,14 @@
 import express from "express"
 import cookieParser from "cookie-parser"
 import cors from "cors"
-import dotenv from "dotenv"
 import {rateLimit} from "express-rate-limit"
-import ApiError from "./utils/apiError"
-dotenv.config({path : "./.env"})
+import ApiError from "./utils/apiError.js"
+import { CORS_ORIGIN } from "./constant.js"
+import {WebhookEvent} from "./livekit/types.js"
+import { deleteRoom } from "./livekit/configure.js"
+import {WebhookReceiver,Room} from "livekit-server-sdk"
+import { LIVEKIT_API_KEY, LIVEKIT_API_SECRET } from "./constant.js"
+
 
 
 const limiter = rateLimit({
@@ -17,7 +21,7 @@ const limiter = rateLimit({
     statusCode : 400
 })
 
-const origins = process.env.CORS_ORIGIN
+const origins = CORS_ORIGIN
 
 let origin : string | string[] = '*'
 
@@ -39,7 +43,7 @@ app.use(cors(
 ))
 
 app.options('*', cors({
-  origin: process.env.CORS_ORIGIN,
+  origin: CORS_ORIGIN
 }));
 
 
@@ -59,11 +63,31 @@ app.use(
 
 app.use(cookieParser())
 
-import userRouter from "./routes/user.routes";
-import healthRouter from "./routes/health.routes"
+import userRouter from "./routes/user.routes.js";
+import healthRouter from "./routes/health.routes.js"
+import liveKitRouter from "./routes/livekit.routes.js"
 
 app.use("/api/v1/user",userRouter)
 app.use("/api/v1/health-check",healthRouter)
+app.use("/api/v1/livekit",liveKitRouter)
 
+
+
+
+const receiver = new WebhookReceiver(LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
+
+// In order to use the validator, WebhookReceiver must have access to the raw
+// POSTed string (instead of a parsed JSON object). If you are using express
+// middleware, ensure that `express.raw` is used for the webhook endpoint
+
+app.use(express.raw({type: 'application/webhook+json'}));
+app.post('/webhook-endpoint', async (req, res) => {
+  // Event is a WebhookEvent object
+  const event : any = await receiver.receive(req.body, req.get('Authorization'));
+  if(event.event == 'participant_left'){
+        console.log("Deleting room")
+        await deleteRoom(event.room,300)
+  }
+});
 
 export {app}

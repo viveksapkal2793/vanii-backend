@@ -1,8 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
-import { User } from '../models/user.Schema';
-import ApiError from '../utils/apiError';
+import { User } from '../models/user.Schema.js';
+import ApiError from '../utils/apiError.js';
 import dotenv from "dotenv"
+import { ACCESS_TOKEN_SECRET } from '../constant.js';
 
 
 dotenv.config({ path: "../../.env" });
@@ -19,7 +20,7 @@ const verificationMiddleware = async (req: Request, res: Response, next: NextFun
         
         const token = authorizationHeader.split(' ')[1];
         console.log(token)
-        const decoded: any = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+        const decoded: any = jwt.verify(token,ACCESS_TOKEN_SECRET);
         const userId = decoded._id;
         const user = await User.findById(userId);
         

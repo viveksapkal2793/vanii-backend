@@ -1,17 +1,16 @@
-import { User,Session,Review,Onboarding } from "../models/user.Schema";
+import { User,Session,Review,Onboarding } from "../models/user.Schema.js";
 import { Request, Response } from "express";
-import ApiResponse from "../utils/apiResponse";
-import ApiError from "../utils/apiError";
+import ApiResponse from "../utils/apiResponse.js";
+import ApiError from "../utils/apiError.js";
 import mongoose from "mongoose";
-import dotenv from "dotenv";
 import bcrypt from "bcryptjs";
-import registrationDataSchema from "../schema/registerSchema";
-import verifyOTPSchema from "../schema/verifyUserSchema";
-import loginSchema from "../schema/loginSchema";
-import jwt from "jsonwebtoken";
-import { sendOTP, verifyOTP, resendOTP } from "../utils/OTPhelper";
-import reviewSchema from "../schema/reviewSchema"
-import OnboardingSchema from "../schema/OnboardingSchema";
+import registrationDataSchema from "../schema/registerSchema.js";
+import verifyOTPSchema from "../schema/verifyUserSchema.js";
+import loginSchema from "../schema/loginSchema.js";
+import { sendOTP, verifyOTP, resendOTP } from "../utils/OTPhelper.js";
+import reviewSchema from "../schema/reviewSchema.js"
+import OnboardingSchema from "../schema/OnboardingSchema.js";
+import { NODE_ENV } from "../constant.js";
 
 
 // Function to generate access and refresh tokens
@@ -98,7 +97,7 @@ const verifyOTPHandler = async (req: Request, res: Response) => {
         const accessToken = user?.generateAccessToken()
         return res.status(200).cookie("AccessToken",`Bearer ${accessToken}`, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
+            secure: NODE_ENV === 'production',
             sameSite: 'strict',
             maxAge: 24 * 60 * 60 * 1000 // 1 day
         }).json(new ApiResponse(200, { isOTPVerified, userDetails: user }, "User verification successfull"));
@@ -170,7 +169,7 @@ const loginHandler = async (req : Request , res : Response) => {
         res.status(200)
            .cookie("AccessToken", `Bearer ${accessToken}`, {
                httpOnly: true,
-               secure: process.env.NODE_ENV === 'production',
+               secure: NODE_ENV === 'production',
                sameSite: 'strict',
                maxAge: 24 * 60 * 60 * 1000 // 1 day
            })
@@ -195,7 +194,7 @@ const logoutHandler = async (req : Request , res : Response) => {
         }
         res.cookie('AccessToken', '', {
             httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
+            secure: NODE_ENV === 'production',
             expires: new Date(0),
             sameSite: 'strict'
         });
@@ -215,13 +214,14 @@ const logoutHandler = async (req : Request , res : Response) => {
 const forgotPassword = async (req: Request, res: Response) => {
     try {
         const { phone, newPassword, sendOTP: shouldSendOTP, orderId : otpId, OTP }: { phone: string; newPassword: string | null; sendOTP: boolean; orderId : string | null; OTP : string } = req.body;
-
+        console.log(req.body)
         if (shouldSendOTP) {
             if (!phone) {
                 return res.status(400).json(new ApiError(400, "Phone number is required."));
             }
 
             const { orderId } = await sendOTP(phone);
+            // console.log(orderId)
 
             if (!orderId) {
                 return res.status(500).json(new ApiError(500, "Error from backend side."));

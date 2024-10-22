@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { registerUserHandler, verifyOTPHandler, resendOTPHandler, loginHandler, sessionHandler, getAllSessions, getUserProfile, logoutHandler, forgotPassword,postReview, postOnboarding } from "../controllers/user.controller";
-import {verificationMiddleware} from "../middlewares/verifyUser"
+import { registerUserHandler, verifyOTPHandler, resendOTPHandler, loginHandler, sessionHandler, getAllSessions, getUserProfile, logoutHandler, forgotPassword,postReview, postOnboarding } from "../controllers/user.controller.js";
+import {verificationMiddleware} from "../middlewares/verifyUser.js"
 
 
 
