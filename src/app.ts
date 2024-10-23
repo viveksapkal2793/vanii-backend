@@ -42,10 +42,6 @@ app.use(cors(
     }
 ))
 
-app.options('*', cors({
-  origin: CORS_ORIGIN
-}));
-
 
 app.use(
     express.json({
