@@ -4,9 +4,8 @@ import cors from "cors"
 import {rateLimit} from "express-rate-limit"
 import ApiError from "./utils/apiError.js"
 import { CORS_ORIGIN } from "./constant.js"
-import {WebhookEvent} from "./livekit/types.js"
 import { deleteRoom } from "./livekit/configure.js"
-import {WebhookReceiver,Room} from "livekit-server-sdk"
+import {WebhookReceiver} from "livekit-server-sdk"
 import { LIVEKIT_API_KEY, LIVEKIT_API_SECRET } from "./constant.js"
 
 
@@ -14,9 +13,8 @@ import { LIVEKIT_API_KEY, LIVEKIT_API_SECRET } from "./constant.js"
 const limiter = rateLimit({
 	windowMs: 15*60 * 1000, 
 	limit: 100, 
-	standardHeaders: 'draft-7', // draft-6: `RateLimit-*` headers; draft-7: combined `RateLimit` header
-	legacyHeaders: false, // Disable the `X-RateLimit-*` headers.
-	// store: ... , // Redis, Memcached, etc. See below.
+	standardHeaders: 'draft-7', 
+	legacyHeaders: false, 
     message : new ApiError(400,"Rate limit excedded"),
     statusCode : 400
 })
@@ -25,22 +23,37 @@ const origins = CORS_ORIGIN
 
 let origin : string | string[] = '*'
 
-if(origins) {
+let corsOptions
+
+if(origins !== '*') {
     origin = origins.split(',')
+    corsOptions = {
+        origin: function (origin : any, callback : any) {
+          if (origins.indexOf(origin) !== -1) {
+            callback(null, true)
+          } else {
+            callback(new Error('Not allowed by CORS'))
+          }
+        },
+        credentials: true
+    }
+}
+
+if(!corsOptions){
+    corsOptions = {
+        origin : "*",
+        credentials : true
+    }
 }
 
 console.log(origins)
-console.log(origin)
+// console.log(origin)
+console.log(corsOptions)
 
 const app = express()
 app.use(limiter)
 
-app.use(cors(
-    {
-        origin : origin,
-        credentials : true
-    }
-))
+app.use(cors(corsOptions))
 
 
 app.use(
