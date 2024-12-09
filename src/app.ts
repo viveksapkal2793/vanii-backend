@@ -76,9 +76,9 @@ import userRouter from "./routes/user.routes.js";
 import healthRouter from "./routes/health.routes.js"
 import liveKitRouter from "./routes/livekit.routes.js"
 
-app.use("/api/v1/user",userRouter)
-app.use("/api/v1/health-check",healthRouter)
-app.use("/api/v1/livekit",liveKitRouter)
+app.use("/auth/api/v1/user",userRouter)
+app.use("/auth/api/v1/health-check",healthRouter)
+app.use("/auth/api/v1/livekit",liveKitRouter)
 
 
 
