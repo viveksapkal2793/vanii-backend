@@ -30,6 +30,9 @@ jobs:
             
             # Install dependencies
             npm install
+
+            # ts to js
+            npm run build
             
             # Restart the application using pm2
             pm2 stop vanii-web || true
