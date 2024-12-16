@@ -21,13 +21,14 @@ const requestRoom = async(req : Request, res : Response) => {
         }
         const {room, token} : {room : Room , token : AccessToken} = await createRoom(user._id.toString())
         // console.log(room)
-        token.addGrant({ roomJoin: true, room: room.name, roomCreate: true, canPublish: true,
+        token.addGrant({ roomJoin: true, room: room.name, canPublish: true,
             canPublishData: true, });
-        await performRoomOperations(room)
+        // await performRoomOperations(room)
+        console.log(token)
         return res.status(200).json(
             new ApiResponse(200, {
             roomName: room,
-            token: await token.toJwt(),
+            token:  await token.toJwt(),
             }, "Room created successfully")
         );
     } catch (error : any) {
