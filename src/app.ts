@@ -7,6 +7,7 @@ import { CORS_ORIGIN } from "./constant.js"
 import { deleteRoom } from "./livekit/configure.js"
 import {WebhookReceiver} from "livekit-server-sdk"
 import { LIVEKIT_API_KEY, LIVEKIT_API_SECRET } from "./constant.js"
+import { roomService } from "./livekit/configure.js"
 
 
 
@@ -90,12 +91,49 @@ const receiver = new WebhookReceiver(LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
 // middleware, ensure that `express.raw` is used for the webhook endpoint
 
 app.use(express.raw({type: 'application/webhook+json'}));
+// Store timeout IDs by room name
+const roomTimeouts = new Map<string, NodeJS.Timeout>();
+
 app.post('/webhook-endpoint', async (req, res) => {
-  // Event is a WebhookEvent object
-  const event : any = await receiver.receive(req.body, req.get('Authorization'));
-  if(event.event == 'participant_left'){
-        console.log("Deleting room")
-        await deleteRoom(event.room,300)
+    console.log(req)
+  try {
+    const event = await receiver.receive(req.body, req.get('Authorization'));
+    const roomName = event.room?.name;
+
+    if (!roomName) {
+      console.error('No room name in event');
+      return 
+    }
+
+    switch (event.event) {
+      case 'participant_left':
+        // Clear any existing timeout for this room
+        const timeout = setTimeout(async () => {
+          try {
+            await roomService.deleteRoom(roomName);
+            console.log(`Successfully deleted room: ${roomName}`);
+          } catch (error) {
+            console.error(`Error deleting room: ${roomName}. Error:`, error);
+          } finally {
+            roomTimeouts.delete(roomName);
+          }
+        }, 5000);
+
+        roomTimeouts.set(roomName, timeout);
+        break;
+
+      case 'participant_joined':
+        // Clear timeout if it exists
+        const existingTimeout = roomTimeouts.get(roomName);
+        if (existingTimeout) {
+          clearTimeout(existingTimeout);
+          roomTimeouts.delete(roomName);
+        }
+        break;
+    }
+
+  } catch (error) {
+    console.error('Error processing webhook:', error);
   }
 });
 
