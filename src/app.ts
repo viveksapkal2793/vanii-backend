@@ -55,6 +55,12 @@ app.use(limiter)
 
 app.use(cors(corsOptions))
 
+const receiver = new WebhookReceiver(LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
+
+// In order to use the validator, WebhookReceiver must have access to the raw
+// POSTed string (instead of a parsed JSON object). If you are using express
+// middleware, ensure that `express.raw` is used for the webhook endpoint
+
 // Store timeout IDs by room name
 const roomTimeouts = new Map<string, NodeJS.Timeout>();
 
@@ -94,6 +100,7 @@ app.post('/webhook-endpoint',express.raw({type: 'application/webhook+json'}), as
         }
         break;
     }
+    return res.status(200)
 
   } catch (error) {
     console.error('Error processing webhook:', error);
@@ -130,11 +137,7 @@ app.use("/auth/api/v1/payment",paymentRouter)
 
 
 
-const receiver = new WebhookReceiver(LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
 
-// In order to use the validator, WebhookReceiver must have access to the raw
-// POSTed string (instead of a parsed JSON object). If you are using express
-// middleware, ensure that `express.raw` is used for the webhook endpoint
 
 
 export {app}
