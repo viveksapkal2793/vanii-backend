@@ -67,7 +67,7 @@ app.post('/webhook-endpoint',cors({
   methods: ['POST'],
   allowedHeaders: ['Authorization', 'Content-Type']
 }),express.raw({type: 'application/webhook+json'}), async (req, res) => {
-    console.log(req)
+    // console.log(req)
   try {
     const event = await receiver.receive(req.body, req.get('Authorization'));
     const roomName = event.room?.name;
