@@ -28,7 +28,7 @@
     "express-rate-limit": "^7.4.0",
     "jsonwebtoken": "^9.0.2",
     "livekit-client": "^2.5.9",
-    "livekit-server-sdk": "^2.7.1",
+    "livekit-server-sdk": "^2.9.4",
     "mongoose": "^8.4.5",
     "otpless-node-js-auth-sdk": "^1.0.8",
     "razorpay": "^2.9.5",
