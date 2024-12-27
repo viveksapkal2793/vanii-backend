@@ -53,8 +53,6 @@ console.log(corsOptions)
 const app = express()
 app.use(limiter)
 
-app.use(cors(corsOptions))
-
 const receiver = new WebhookReceiver(LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
 
 // In order to use the validator, WebhookReceiver must have access to the raw
@@ -65,7 +63,7 @@ const receiver = new WebhookReceiver(LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
 const roomTimeouts = new Map<string, NodeJS.Timeout>();
 
 app.post('/webhook-endpoint',cors({ 
-  origin: '*', // Allow all origins for webhook
+  origin: '*', 
   methods: ['POST'],
   allowedHeaders: ['Authorization', 'Content-Type']
 }),express.raw({type: 'application/webhook+json'}), async (req, res) => {
@@ -111,6 +109,7 @@ app.post('/webhook-endpoint',cors({
   }
 });
 
+app.use(cors(corsOptions))
 
 app.use(
     express.json({
