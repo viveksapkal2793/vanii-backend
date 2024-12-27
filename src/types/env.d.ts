@@ -10,7 +10,9 @@ declare namespace NodeJS {
         NODE_ENV : string;
         LIVEKIT_URL : string;
         LIVEKIT_API_KEY : string;
-        LIVEKIT_API_SECRET : string
+        LIVEKIT_API_SECRET : string;
+        RAZORPAY_SECRET: string;
+        RAZORPAY_ID: string;
     }
 }
 

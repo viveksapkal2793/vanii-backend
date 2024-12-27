@@ -4,7 +4,6 @@ import cors from "cors"
 import {rateLimit} from "express-rate-limit"
 import ApiError from "./utils/apiError.js"
 import { CORS_ORIGIN } from "./constant.js"
-import { deleteRoom } from "./livekit/configure.js"
 import {WebhookReceiver} from "livekit-server-sdk"
 import { LIVEKIT_API_KEY, LIVEKIT_API_SECRET } from "./constant.js"
 import { roomService } from "./livekit/configure.js"
@@ -12,12 +11,12 @@ import { roomService } from "./livekit/configure.js"
 
 
 const limiter = rateLimit({
-	windowMs: 15*60 * 1000, 
+	windowMs: 15*60*1000, 
 	limit: 100, 
 	standardHeaders: 'draft-7', 
 	legacyHeaders: false, 
-    message : new ApiError(400,"Rate limit excedded"),
-    statusCode : 400
+  message : new ApiError(400,"Rate limit excedded"),
+  statusCode : 400
 })
 
 const origins = CORS_ORIGIN
@@ -56,45 +55,10 @@ app.use(limiter)
 
 app.use(cors(corsOptions))
 
-
-app.use(
-    express.json({
-        limit : "16kb"
-    })
-)
-
-app.use(
-    express.urlencoded({extended : true , limit : "16kb"})
-)
-
-app.use(
-    express.static("public")
-)
-
-app.use(cookieParser())
-
-import userRouter from "./routes/user.routes.js";
-import healthRouter from "./routes/health.routes.js"
-import liveKitRouter from "./routes/livekit.routes.js"
-
-app.use("/auth/api/v1/user",userRouter)
-app.use("/auth/api/v1/health-check",healthRouter)
-app.use("/auth/api/v1/livekit",liveKitRouter)
-
-
-
-
-const receiver = new WebhookReceiver(LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
-
-// In order to use the validator, WebhookReceiver must have access to the raw
-// POSTed string (instead of a parsed JSON object). If you are using express
-// middleware, ensure that `express.raw` is used for the webhook endpoint
-
-app.use(express.raw({type: 'application/webhook+json'}));
 // Store timeout IDs by room name
 const roomTimeouts = new Map<string, NodeJS.Timeout>();
 
-app.post('/webhook-endpoint', async (req, res) => {
+app.post('/webhook-endpoint',express.raw({type: 'application/webhook+json'}), async (req, res) => {
     console.log(req)
   try {
     const event = await receiver.receive(req.body, req.get('Authorization'));
@@ -123,7 +87,6 @@ app.post('/webhook-endpoint', async (req, res) => {
         break;
 
       case 'participant_joined':
-        // Clear timeout if it exists
         const existingTimeout = roomTimeouts.get(roomName);
         if (existingTimeout) {
           clearTimeout(existingTimeout);
@@ -136,5 +99,42 @@ app.post('/webhook-endpoint', async (req, res) => {
     console.error('Error processing webhook:', error);
   }
 });
+
+
+app.use(
+    express.json({
+        limit : "16kb"
+    })
+)
+
+app.use(
+    express.urlencoded({extended : true , limit : "16kb"})
+)
+
+app.use(
+    express.static("public")
+)
+
+app.use(cookieParser())
+
+import userRouter from "./routes/user.routes.js";
+import healthRouter from "./routes/health.routes.js"
+import liveKitRouter from "./routes/livekit.routes.js"
+import paymentRouter from "./routes/payment.routes.js"
+
+app.use("/auth/api/v1/user",userRouter)
+app.use("/auth/api/v1/health-check",healthRouter)
+app.use("/auth/api/v1/livekit",liveKitRouter)
+app.use("/auth/api/v1/livekit",liveKitRouter)
+app.use("/auth/api/v1/payment",paymentRouter)
+
+
+
+const receiver = new WebhookReceiver(LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
+
+// In order to use the validator, WebhookReceiver must have access to the raw
+// POSTed string (instead of a parsed JSON object). If you are using express
+// middleware, ensure that `express.raw` is used for the webhook endpoint
+
 
 export {app}

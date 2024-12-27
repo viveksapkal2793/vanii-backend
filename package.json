@@ -31,6 +31,7 @@
     "livekit-server-sdk": "^2.7.1",
     "mongoose": "^8.4.5",
     "otpless-node-js-auth-sdk": "^1.0.8",
+    "razorpay": "^2.9.5",
     "socket.io": "^4.8.0",
     "twilio": "^5.2.2",
     "ws": "^8.18.0",
