@@ -7,6 +7,7 @@ import { CORS_ORIGIN } from "./constant.js"
 import {WebhookReceiver} from "livekit-server-sdk"
 import { LIVEKIT_API_KEY, LIVEKIT_API_SECRET } from "./constant.js"
 import { roomService } from "./livekit/configure.js"
+import * as crypto from "crypto";
 
 
 
