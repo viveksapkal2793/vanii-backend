@@ -7,7 +7,6 @@ import { CORS_ORIGIN } from "./constant.js"
 import {WebhookReceiver} from "livekit-server-sdk"
 import { LIVEKIT_API_KEY, LIVEKIT_API_SECRET } from "./constant.js"
 import { roomService } from "./livekit/configure.js"
-import * as crypto from "crypto";
 
 
 
@@ -65,7 +64,11 @@ const receiver = new WebhookReceiver(LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
 // Store timeout IDs by room name
 const roomTimeouts = new Map<string, NodeJS.Timeout>();
 
-app.post('/webhook-endpoint',express.raw({type: 'application/webhook+json'}), async (req, res) => {
+app.post('/webhook-endpoint',cors({ 
+  origin: '*', // Allow all origins for webhook
+  methods: ['POST'],
+  allowedHeaders: ['Authorization', 'Content-Type']
+}),express.raw({type: 'application/webhook+json'}), async (req, res) => {
     console.log(req)
   try {
     const event = await receiver.receive(req.body, req.get('Authorization'));
