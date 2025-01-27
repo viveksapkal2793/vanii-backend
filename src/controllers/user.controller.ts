@@ -11,6 +11,9 @@ import { sendOTP, verifyOTP, resendOTP } from "../utils/OTPhelper.js";
 import reviewSchema from "../schema/reviewSchema.js"
 import OnboardingSchema from "../schema/OnboardingSchema.js";
 import { NODE_ENV } from "../constant.js";
+import { OAuth2Client } from 'google-auth-library';
+import { SignUpType } from "../models/user.Schema.js";
+import {z} from "zod"
 
 
 // Function to generate access and refresh tokens
@@ -25,6 +28,8 @@ const generateToken = async (userId: mongoose.Types.ObjectId) => {
         throw new Error("Error while generating token");
     }
 };
+
+
 
 // Function to handle user registration
 const registerUserHandler = async (req: Request, res: Response) => {
@@ -150,19 +155,18 @@ const loginHandler = async (req : Request , res : Response) => {
         const user = await User.findOne({
             phone
         })
-        if(!user || !user.isVerified){
+        if(!user || !user.isVerified || !(user.signUpType==SignUpType.PHONE) || !user.password){
             return res.status(400).json(
                 new ApiError(400,"User does not exist")
             ) 
         }
+        const passres = await bcrypt.compare(password,user.password)
         
-            const passres = await bcrypt.compare(password,user.password)
-        
-            if(!passres){
-                return res.status(400).json(
-                    new ApiError(400,"Incorrect password entered")
-                ) 
-            }
+        if(!passres){
+            return res.status(400).json(
+                new ApiError(400,"Incorrect password entered")
+            ) 
+        }
             
         const accessToken = await generateToken(user._id)
         const returnUser = await User.findById(user._id).select("-password")
@@ -419,5 +423,14 @@ try {
     );
 }
 };
+
+
+const uploadResume = async (req : Request, res : Response) => {
+    try {
+        const file = req.file
+    } catch (error) {
+        
+    }
+}
 
 export { registerUserHandler, verifyOTPHandler, resendOTPHandler , loginHandler, logoutHandler, sessionHandler, getAllSessions, getUserProfile, forgotPassword, postReview, postOnboarding };
