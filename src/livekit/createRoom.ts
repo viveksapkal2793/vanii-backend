@@ -8,8 +8,9 @@ const createRoom = async (roomName : string) => {
     try {
       const opts = {
           name: roomName,
-          emptyTimeout: 10*60*60, // 10 minute
+          emptyTimeout: 60*10, 
           maxParticipants: 2,
+          departureTimeout : 60*5
         };
        const room : Room = await roomService.createRoom(opts)
        const token = generateAccessToken(roomName)
