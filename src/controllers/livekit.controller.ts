@@ -25,7 +25,7 @@ const requestRoom = async(req : Request, res : Response) => {
         token.addGrant({ roomJoin: true, room: room.name, canPublish: true,
             canPublishData: true, });
         // await performRoomOperations(room)
-        console.log(token)
+        // console.log(token)
         return res.status(200).json(
             new ApiResponse(200, {
             roomName: room,

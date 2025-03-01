@@ -14,7 +14,7 @@ const createRoom = async (roomName : string) => {
         };
        const room : Room = await roomService.createRoom(opts)
        const token = generateAccessToken(roomName)
-       console.log(room)
+      //  console.log(room)
        return {room,token}
     } catch (error) {
         console.log(error)
