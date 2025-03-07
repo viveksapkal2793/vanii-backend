@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { verificationMiddleware } from "../middlewares/verifyUser.js";
-import { requestRoom,requestDemoRoom,deleteDemoRoom } from "../controllers/livekit.controller.js";
+import { requestRoom,requestDemoRoom,deleteDemoRoom,requestRoomForClass } from "../controllers/livekit.controller.js";
 import rateLimit from "express-rate-limit";
 import ApiError from "../utils/apiError.js";
 
@@ -20,6 +20,8 @@ const limiter = rateLimit({
 router.get("/create-room",verificationMiddleware,requestRoom)
 router.get("/create-demo-room",limiter,requestDemoRoom)
 router.get("/delete-room",deleteDemoRoom)
+router.get("/delete-room",verificationMiddleware,deleteDemoRoom)
+router.post("/create-study-room",verificationMiddleware,requestRoomForClass)
 
 
 

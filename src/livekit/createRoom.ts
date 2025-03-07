@@ -3,14 +3,23 @@ import { Room,WebhookReceiver } from "livekit-server-sdk";
 
 
 
-const createRoom = async (roomName : string) => {
-  console.log(roomName)
+interface classSchema {
+  userId : string
+  standard? : number,
+  subject? : string,
+  chapter? : string
+}
+
+
+const createRoom = async (roomName : string,metadata : classSchema) => {
+  // console.log(roomName)
     try {
       const opts = {
           name: roomName,
           emptyTimeout: 60*10, 
           maxParticipants: 2,
-          departureTimeout : 60*5
+          departureTimeout : 60*5,
+          metadata : JSON.stringify(metadata)
         };
        const room : Room = await roomService.createRoom(opts)
        const token = generateAccessToken(roomName)

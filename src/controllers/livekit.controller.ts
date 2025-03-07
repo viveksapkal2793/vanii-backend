@@ -5,6 +5,7 @@ import { createRoom, performRoomOperations } from "../livekit/createRoom.js";
 import ApiError from "../utils/apiError.js";
 import { AccessToken, Room } from "livekit-server-sdk";
 import { roomService } from "../livekit/configure.js";
+import classRoomSchema from "../schema/classroomSchema.js";
 
 const requestRoom = async(req : Request, res : Response) => {
     try {
@@ -20,7 +21,10 @@ const requestRoom = async(req : Request, res : Response) => {
                 new ApiResponse(400,{},"You are not authorized to create a room")
             )
         }
-        const {room, token} : {room : Room , token : AccessToken} = await createRoom(user._id.toString())
+        const metadata = {
+            userId : user._id.toString()
+        }
+        const {room, token} : {room : Room , token : AccessToken} = await createRoom(user._id.toString(),metadata)
         // console.log(room)
         token.addGrant({ roomJoin: true, room: room.name, canPublish: true,
             canPublishData: true, });
@@ -50,7 +54,10 @@ const requestDemoRoom = async(req : Request, res : Response) => {
             )
         }
         
-        const {room, token} : {room : Room , token : AccessToken} = await createRoom(userId)
+        const metadata = {
+            userId 
+        }
+        const {room, token} : {room : Room , token : AccessToken} = await createRoom(userId,metadata)
         // console.log(room)
         token.addGrant({ roomJoin: true, room: room.name, canPublish: true,
             canPublishData: true, });
@@ -93,8 +100,52 @@ const deleteDemoRoom = async(req : Request, res : Response) => {
 
 
 
+const requestRoomForClass = async(req : Request, res : Response) => {
+    try {
+        const userId = req?.user?._id
+        if(!userId) {
+            return res.status(200).json(
+                new ApiResponse(400,{},"You are not authorized to create a room")
+            )
+        }
+        const user = await User.findById(userId)
+        if(!user) {
+            return res.status(200).json(
+                new ApiResponse(400,{},"You are not authorized to create a room")
+            )
+        }
+        const metadata = req.body
+        const validateData = classRoomSchema.safeParse(metadata)
+        if(!validateData.success) {
+            return res.status(400).json(
+                new ApiResponse(400,{},"Incorrect data format")
+            )
+        }
+        metadata["userId"] = userId
+        const {room, token} : {room : Room , token : AccessToken} = await createRoom(user._id.toString(),metadata)
+        // console.log(room)
+        token.addGrant({ roomJoin: true, room: room.name, canPublish: true,
+            canPublishData: true, });
+        // await performRoomOperations(room)
+        // console.log(token)
+        console.log(token)
+        return res.status(200).json(
+            new ApiResponse(200, {
+            roomName: room,
+            token:  await token.toJwt(),
+            }, "Room created successfully")
+        );
+    } catch (error : any) {
+        console.error(`Error in creating room ${error.message}`)
+        return res.status(500).json(
+            new ApiError(500,"Error from backend")
+        )
+    }
+}
 
 
 
-export {requestRoom,requestDemoRoom,deleteDemoRoom}
+
+
+export {requestRoom,requestDemoRoom,deleteDemoRoom,requestRoomForClass}
 

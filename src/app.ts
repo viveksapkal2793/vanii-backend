@@ -5,7 +5,7 @@ import {rateLimit} from "express-rate-limit"
 import ApiError from "./utils/apiError.js"
 import { CORS_ORIGIN } from "./constant.js"
 import {WebhookReceiver} from "livekit-server-sdk"
-import { LIVEKIT_API_KEY, LIVEKIT_API_SECRET } from "./constant.js"
+import { LIVEKIT_API_KEY, LIVEKIT_API_SECRET, NODE_ENV } from "./constant.js"
 import { roomService } from "./livekit/configure.js"
 
 
@@ -22,6 +22,8 @@ const limiter = rateLimit({
 const origins = CORS_ORIGIN
 
 let origin : string | string[] = '*'
+
+
 
 let corsOptions
 
