@@ -13,6 +13,9 @@ declare namespace NodeJS {
         LIVEKIT_API_SECRET : string;
         RAZORPAY_SECRET: string;
         RAZORPAY_ID: string;
+        LIVEKIT_URL_CLASS: string;
+        LIVEKIT_API_KEY_CLASS: string;
+        LIVEKIT_API_SECRET_CLASS: string;
     }
 }
 

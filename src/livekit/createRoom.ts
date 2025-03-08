@@ -1,4 +1,4 @@
-import { generateAccessToken,roomService } from "./configure.js";
+import { generateAccessToken,roomService,roomServiceClass } from "./configure.js";
 import { Room,WebhookReceiver } from "livekit-server-sdk";
 
 
@@ -21,8 +21,8 @@ const createRoom = async (roomName : string,metadata : classSchema) => {
           departureTimeout : 60*5,
           metadata : JSON.stringify(metadata)
         };
-       const room : Room = await roomService.createRoom(opts)
-       const token = generateAccessToken(roomName)
+       const room : Room = await roomServiceClass.createRoom(opts)
+       const token = generateAccessToken(roomName,true)
       //  console.log(room)
        return {room,token}
     } catch (error) {

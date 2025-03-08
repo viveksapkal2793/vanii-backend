@@ -1,7 +1,7 @@
 import { connectDB } from "./db/index.js";
 import { app } from "./app.js";
 import { PORT } from "./constant.js";
-import { initializeRoomService } from "./livekit/configure.js";
+import { initializeRoomService, initializeRoomServiceForClass } from "./livekit/configure.js";
 
 
 
@@ -18,7 +18,8 @@ connectDB().then(async () =>{
         throw(error)
     })
     await initializeRoomService()
-    console.log("Room service initialized successfully.")
+    await initializeRoomServiceForClass()
+    console.log("Room services initialized successfully.")
     const server = app.listen(port ,'0.0.0.0', () =>{
         console.log("App is listening at port " + port)
     })
