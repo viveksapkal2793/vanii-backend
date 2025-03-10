@@ -122,7 +122,7 @@ const requestRoomForClass = async(req : Request, res : Response) => {
             )
         }
         metadata["userId"] = userId
-        const {room, token} : {room : Room , token : AccessToken} = await createRoom(user._id.toString(),metadata)
+        const {room, token} : {room : Room , token : AccessToken} = await createRoom(user._id.toString(),metadata,true)
         // console.log(room)
         token.addGrant({ roomJoin: true, room: room.name, canPublish: true,
             canPublishData: true, });

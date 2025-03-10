@@ -11,7 +11,7 @@ interface classSchema {
 }
 
 
-const createRoom = async (roomName : string,metadata : classSchema) => {
+const createRoom = async (roomName : string,metadata : classSchema,forClass=false) => {
   // console.log(roomName)
     try {
       const opts = {
@@ -22,7 +22,7 @@ const createRoom = async (roomName : string,metadata : classSchema) => {
           metadata : JSON.stringify(metadata)
         };
        const room : Room = await roomServiceClass.createRoom(opts)
-       const token = generateAccessToken(roomName,true)
+       const token = generateAccessToken(roomName,forClass)
       //  console.log(room)
        return {room,token}
     } catch (error) {
