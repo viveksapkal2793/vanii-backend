@@ -6,8 +6,6 @@ import dotenv from "dotenv"
 import { ACCESS_TOKEN_SECRET } from '../constant.js';
 
 
-dotenv.config({ path: "../../.env" });
-
 const verificationMiddleware = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const authorizationHeader = req.headers['authorization'] || req.cookies.AccessToken || "";

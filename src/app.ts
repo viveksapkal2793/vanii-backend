@@ -53,7 +53,6 @@ console.log(origins)
 console.log(corsOptions)
 
 const app = express()
-app.use(limiter)
 
 const receiver = new WebhookReceiver(LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
 
@@ -110,6 +109,8 @@ app.post('/webhook-endpoint',cors({
     console.error('Error processing webhook:', error);
   }
 });
+
+app.use(limiter)
 
 app.use(cors(corsOptions))
 
