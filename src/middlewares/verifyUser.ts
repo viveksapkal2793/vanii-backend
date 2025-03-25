@@ -6,8 +6,6 @@ import dotenv from "dotenv"
 import { ACCESS_TOKEN_SECRET } from '../constant.js';
 
 
-dotenv.config({ path: "../../.env" });
-
 const verificationMiddleware = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const authorizationHeader = req.headers['authorization'] || req.cookies.AccessToken || "";
@@ -19,7 +17,7 @@ const verificationMiddleware = async (req: Request, res: Response, next: NextFun
         }
         
         const token = authorizationHeader.split(' ')[1];
-        console.log(token)
+        // console.log(token)
         const decoded: any = jwt.verify(token,ACCESS_TOKEN_SECRET);
         const userId = decoded._id;
         const user = await User.findById(userId);

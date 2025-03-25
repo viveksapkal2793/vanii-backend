@@ -1,5 +1,5 @@
 import { User,Session,Review,Onboarding } from "../models/user.Schema.js";
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from "express";
 import ApiResponse from "../utils/apiResponse.js";
 import ApiError from "../utils/apiError.js";
 import mongoose from "mongoose";
@@ -11,9 +11,9 @@ import { sendOTP, verifyOTP, resendOTP } from "../utils/OTPhelper.js";
 import reviewSchema from "../schema/reviewSchema.js"
 import OnboardingSchema from "../schema/OnboardingSchema.js";
 import { NODE_ENV } from "../constant.js";
-import { OAuth2Client } from 'google-auth-library';
 import { SignUpType } from "../models/user.Schema.js";
-import {z} from "zod"
+import passport from "../auth/passport.js";
+import { UserInterface } from "../models/user.Schema.js";
 
 
 // Function to generate access and refresh tokens
@@ -433,4 +433,42 @@ const uploadResume = async (req : Request, res : Response) => {
     }
 }
 
-export { registerUserHandler, verifyOTPHandler, resendOTPHandler , loginHandler, logoutHandler, sessionHandler, getAllSessions, getUserProfile, forgotPassword, postReview, postOnboarding };
+const googleAuthHandler = passport.authenticate("google", {
+    scope: ["profile", "email"],
+    session : false
+  });
+  
+  
+const googleAuthCallbackHandler = (
+    req: Request,
+    res: Response,
+    next: NextFunction
+    ) => {
+    passport.authenticate(
+        'google',
+        (
+        err: Error | null,
+        user: UserInterface | false,
+        info: object | string
+        ) => {
+        if (err) {
+            return res
+            .status(500)
+            .json(new ApiError(500, 'An unexpected error occurred'));
+        }
+        if (!user) {
+            return res
+            .status(401)
+            .json(new ApiError(401, 'Authentication failed'));
+        }
+        const token = user.generateAccessToken();
+        return res
+            .status(200)
+            .json(
+            new ApiResponse(200, { user, token }, 'Authentication successful')
+            );
+        }
+    )(req, res, next);
+};
+
+export { registerUserHandler, verifyOTPHandler, resendOTPHandler , loginHandler, logoutHandler, sessionHandler, getAllSessions, getUserProfile, forgotPassword, postReview, postOnboarding, googleAuthHandler, googleAuthCallbackHandler };

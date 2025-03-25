@@ -5,7 +5,7 @@ import {rateLimit} from "express-rate-limit"
 import ApiError from "./utils/apiError.js"
 import { CORS_ORIGIN } from "./constant.js"
 import {WebhookReceiver} from "livekit-server-sdk"
-import { LIVEKIT_API_KEY, LIVEKIT_API_SECRET } from "./constant.js"
+import { LIVEKIT_API_KEY, LIVEKIT_API_SECRET, NODE_ENV } from "./constant.js"
 import { roomService } from "./livekit/configure.js"
 import passport from "passport"
 
@@ -23,6 +23,8 @@ const limiter = rateLimit({
 const origins = CORS_ORIGIN
 
 let origin : string | string[] = '*'
+
+
 
 let corsOptions
 
@@ -52,13 +54,16 @@ console.log(origins)
 console.log(corsOptions)
 
 const app = express()
-app.use(limiter)
 
 const receiver = new WebhookReceiver(LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
 
 
+
+
+
+
+
 app.use(passport.initialize());
-app.use(passport.session());
 
 // In order to use the validator, WebhookReceiver must have access to the raw
 // POSTed string (instead of a parsed JSON object). If you are using express
@@ -113,6 +118,8 @@ app.post('/webhook-endpoint',cors({
     console.error('Error processing webhook:', error);
   }
 });
+
+app.use(limiter)
 
 app.use(cors(corsOptions))
 

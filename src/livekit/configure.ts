@@ -1,5 +1,5 @@
 import { RoomServiceClient, AccessToken, Room } from 'livekit-server-sdk';
-import { LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_URL } from '../constant.js';
+import { LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_URL, LIVEKIT_URL_CLASS, LIVEKIT_API_KEY_CLASS, LIVEKIT_API_SECRET_CLASS } from '../constant.js';
 import crypto from "crypto"
 
 
@@ -7,17 +7,23 @@ console.log(LIVEKIT_API_KEY)
 console.log(LIVEKIT_API_SECRET)
 console.log(LIVEKIT_URL)
 let roomService: RoomServiceClient;
+let roomServiceClass: RoomServiceClient
 
 async function initializeRoomService() {
   const { RoomServiceClient } = await import('livekit-server-sdk');
   roomService = new RoomServiceClient(LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
 }
 
+async function initializeRoomServiceForClass() {
+  const { RoomServiceClient } = await import('livekit-server-sdk');
+  roomServiceClass = new RoomServiceClient(LIVEKIT_URL_CLASS, LIVEKIT_API_KEY_CLASS, LIVEKIT_API_SECRET_CLASS);
+}
 
-function generateAccessToken(userId : string) {
+
+function generateAccessToken(userId : string, forClass=false) {
   const random = crypto.randomInt(1000,9999)
   userId = userId + random
-  return new AccessToken(LIVEKIT_API_KEY,LIVEKIT_API_SECRET,{
+  return new AccessToken(forClass ? LIVEKIT_API_KEY_CLASS : LIVEKIT_API_KEY,forClass ? LIVEKIT_API_SECRET_CLASS :LIVEKIT_API_SECRET,{
     identity : userId,
     ttl : '30m'
   })
@@ -45,4 +51,4 @@ async function deleteRoom(room: Room, duration: number) {
 }
 
 
-export {generateAccessToken,deleteRoom,initializeRoomService,roomService };
+export {generateAccessToken,deleteRoom,initializeRoomService,roomService,initializeRoomServiceForClass,roomServiceClass};
