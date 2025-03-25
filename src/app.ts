@@ -8,6 +8,7 @@ import {WebhookReceiver} from "livekit-server-sdk"
 import { LIVEKIT_API_KEY, LIVEKIT_API_SECRET, NODE_ENV } from "./constant.js"
 import { roomService } from "./livekit/configure.js"
 import passport from "passport"
+import { googleAuthCallbackHandler } from "./controllers/user.controller.js"
 
 
 
@@ -119,6 +120,10 @@ app.post('/webhook-endpoint',cors({
   }
 });
 
+
+
+app.get("/auth/api/v1/user/google/callback", googleAuthCallbackHandler)
+
 app.use(limiter)
 
 app.use(cors(corsOptions))
@@ -149,7 +154,7 @@ app.use("/auth/api/v1/health-check",healthRouter)
 app.use("/auth/api/v1/livekit",liveKitRouter)
 app.use("/auth/api/v1/livekit",liveKitRouter)
 app.use("/auth/api/v1/payment",paymentRouter)
-
+app.use("/auth/api/v1/user",userRouter)
 
 
 
