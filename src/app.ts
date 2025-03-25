@@ -7,6 +7,7 @@ import { CORS_ORIGIN } from "./constant.js"
 import {WebhookReceiver} from "livekit-server-sdk"
 import { LIVEKIT_API_KEY, LIVEKIT_API_SECRET, NODE_ENV } from "./constant.js"
 import { roomService } from "./livekit/configure.js"
+import passport from "passport"
 
 
 
@@ -55,6 +56,14 @@ console.log(corsOptions)
 const app = express()
 
 const receiver = new WebhookReceiver(LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
+
+
+
+
+
+
+
+app.use(passport.initialize());
 
 // In order to use the validator, WebhookReceiver must have access to the raw
 // POSTed string (instead of a parsed JSON object). If you are using express

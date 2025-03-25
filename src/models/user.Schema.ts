@@ -1,14 +1,24 @@
 import mongoose, { Document, Schema } from "mongoose";
 import jwt from "jsonwebtoken";
 
-interface UserInterface extends Document {
+
+
+export enum SignUpType {
+    PHONE = 'PHONE',
+    GOOGLE = 'GOOGLE'
+}
+
+export interface UserInterface extends Document {
     _id: mongoose.Types.ObjectId;
     fullname: string;
-    phone: string;
+    phone?: string;
     isVerified: boolean;
-    password: string;
+    password?: string; 
     voice: string;
     isPremium: boolean;
+    signUpType: SignUpType;
+    googleId?: string; 
+    email?: string
     generateAccessToken: () => string;
 }
 
@@ -19,24 +29,39 @@ const userSchema = new Schema<UserInterface>({
     },
     phone: {
         type: String,
-        required: true,
-        unique: true
+        unique: true,
     },
     isVerified: {
         type: Boolean,
         default: false
     },
-    password: {
-        type: String,
-        required: true
+    password: { 
+        type: String, 
+        required: function() {
+            return (this as any).signUpType === SignUpType.PHONE;
+        }
     },
     voice : {
         type : String,
-        required : true
+        default : "Deepgram"
     },
     isPremium : {
         type : Boolean,
         default : false
+    },
+    signUpType: { 
+        type: String, 
+        enum: Object.values(SignUpType), 
+        required: true 
+    },
+    googleId: { 
+        type: String, 
+        unique: true, 
+        sparse: true 
+    },
+    email: {
+        type: String,
+        unique: true
     }
 }, { timestamps: true });
 

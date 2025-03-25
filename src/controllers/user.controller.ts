@@ -1,5 +1,5 @@
 import { User,Session,Review,Onboarding } from "../models/user.Schema.js";
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from "express";
 import ApiResponse from "../utils/apiResponse.js";
 import ApiError from "../utils/apiError.js";
 import mongoose from "mongoose";
@@ -11,6 +11,9 @@ import { sendOTP, verifyOTP, resendOTP } from "../utils/OTPhelper.js";
 import reviewSchema from "../schema/reviewSchema.js"
 import OnboardingSchema from "../schema/OnboardingSchema.js";
 import { NODE_ENV } from "../constant.js";
+import { SignUpType } from "../models/user.Schema.js";
+import passport from "../auth/passport.js";
+import { UserInterface } from "../models/user.Schema.js";
 
 
 // Function to generate access and refresh tokens
@@ -25,6 +28,8 @@ const generateToken = async (userId: mongoose.Types.ObjectId) => {
         throw new Error("Error while generating token");
     }
 };
+
+
 
 // Function to handle user registration
 const registerUserHandler = async (req: Request, res: Response) => {
@@ -150,19 +155,18 @@ const loginHandler = async (req : Request , res : Response) => {
         const user = await User.findOne({
             phone
         })
-        if(!user || !user.isVerified){
+        if(!user || !user.isVerified || !(user.signUpType==SignUpType.PHONE) || !user.password){
             return res.status(400).json(
                 new ApiError(400,"User does not exist")
             ) 
         }
+        const passres = await bcrypt.compare(password,user.password)
         
-            const passres = await bcrypt.compare(password,user.password)
-        
-            if(!passres){
-                return res.status(400).json(
-                    new ApiError(400,"Incorrect password entered")
-                ) 
-            }
+        if(!passres){
+            return res.status(400).json(
+                new ApiError(400,"Incorrect password entered")
+            ) 
+        }
             
         const accessToken = await generateToken(user._id)
         const returnUser = await User.findById(user._id).select("-password")
@@ -420,4 +424,51 @@ try {
 }
 };
 
-export { registerUserHandler, verifyOTPHandler, resendOTPHandler , loginHandler, logoutHandler, sessionHandler, getAllSessions, getUserProfile, forgotPassword, postReview, postOnboarding };
+
+const uploadResume = async (req : Request, res : Response) => {
+    try {
+        const file = req.file
+    } catch (error) {
+        
+    }
+}
+
+const googleAuthHandler = passport.authenticate("google", {
+    scope: ["profile", "email"],
+    session : false
+  });
+  
+  
+const googleAuthCallbackHandler = (
+    req: Request,
+    res: Response,
+    next: NextFunction
+    ) => {
+    passport.authenticate(
+        'google',
+        (
+        err: Error | null,
+        user: UserInterface | false,
+        info: object | string
+        ) => {
+        if (err) {
+            return res
+            .status(500)
+            .json(new ApiError(500, 'An unexpected error occurred'));
+        }
+        if (!user) {
+            return res
+            .status(401)
+            .json(new ApiError(401, 'Authentication failed'));
+        }
+        const token = user.generateAccessToken();
+        return res
+            .status(200)
+            .json(
+            new ApiResponse(200, { user, token }, 'Authentication successful')
+            );
+        }
+    )(req, res, next);
+};
+
+export { registerUserHandler, verifyOTPHandler, resendOTPHandler , loginHandler, logoutHandler, sessionHandler, getAllSessions, getUserProfile, forgotPassword, postReview, postOnboarding, googleAuthHandler, googleAuthCallbackHandler };
