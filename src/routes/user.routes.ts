@@ -14,8 +14,7 @@ router.post("/forgot-password",forgotPassword)
 // Initiates Google OAuth authentication
 router.get("/google", googleAuthHandler);
 
-// Handles the callback after Google has authenticated the user
-router.get("/google/callback", googleAuthCallbackHandler);
+
 
 
 
