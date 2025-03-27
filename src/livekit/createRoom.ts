@@ -21,7 +21,7 @@ const createRoom = async (roomName : string,metadata : classSchema,forClass=fals
           departureTimeout : 60*5,
           metadata : JSON.stringify(metadata)
         };
-       const room : Room = await roomServiceClass.createRoom(opts)
+       const room : Room = forClass ? (await roomServiceClass.createRoom(opts)) : (await roomService.createRoom(opts))
        const token = generateAccessToken(roomName,forClass)
       //  console.log(room)
        return {room,token}
