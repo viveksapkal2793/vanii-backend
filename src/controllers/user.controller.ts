@@ -155,7 +155,7 @@ const loginHandler = async (req : Request , res : Response) => {
         const user = await User.findOne({
             phone
         })
-        if(!user || !user.isVerified || !(user.signUpType==SignUpType.PHONE) || !user.password){
+        if(!user || !user.isVerified || !user.password){
             return res.status(400).json(
                 new ApiError(400,"User does not exist")
             ) 
