@@ -449,7 +449,8 @@ const googleAuthCallbackHandler = (
         (
         err: Error | null,
         user: UserInterface | false,
-        info: object | string
+        info: object | string,
+        successRedirect : "https://vanii.ai"
         ) => {
         if (err) {
             return res
