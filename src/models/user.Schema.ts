@@ -30,6 +30,7 @@ const userSchema = new Schema<UserInterface>({
     phone: {
         type: String,
         unique: true,
+        sparse: true
     },
     isVerified: {
         type: Boolean,
