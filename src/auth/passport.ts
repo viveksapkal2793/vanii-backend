@@ -30,8 +30,8 @@ passport.use(
         if (emailUser) {
           return done(new Error("This email is already registered using phone signup."));
         }
-
-        const newUser = new User({
+        
+        const newUser = User.create({
           fullname: displayName,
           email: email,
           googleId: googleId,
@@ -39,7 +39,6 @@ passport.use(
           isVerified: true,
         });
 
-        await newUser.save();
         return done(null, newUser);
       } catch (error) {
         return done(error);
