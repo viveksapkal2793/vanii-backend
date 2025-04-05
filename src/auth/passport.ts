@@ -31,7 +31,7 @@ passport.use(
           return done(new Error("This email is already registered using phone signup."));
         }
         
-        const newUser = User.create({
+        const newUser = await User.create({
           fullname: displayName,
           email: email,
           googleId: googleId,
