@@ -21,8 +21,6 @@ async function initializeRoomServiceForClass() {
 
 
 function generateAccessToken(userId : string, forClass=false) {
-  const random = crypto.randomInt(1000,9999)
-  userId = userId + random
   return new AccessToken(forClass ? LIVEKIT_API_KEY_CLASS : LIVEKIT_API_KEY,forClass ? LIVEKIT_API_SECRET_CLASS :LIVEKIT_API_SECRET,{
     identity : userId,
     ttl : '30m'

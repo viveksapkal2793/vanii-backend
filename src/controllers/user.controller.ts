@@ -461,11 +461,17 @@ const googleAuthCallbackHandler = (
             .status(401)
             .json(new ApiError(401, 'Authentication failed'));
         }
-        const token = user.generateAccessToken();
+        const accessToken = user.generateAccessToken();
         return res
             .status(200)
+            .cookie("AccessToken", `Bearer ${accessToken}`, {
+                httpOnly: true,
+                secure: NODE_ENV === 'production',
+                sameSite: 'strict',
+                maxAge: 24 * 60 * 60 * 1000 // 1 day
+            })
             .json(
-            new ApiResponse(200, { user, token }, 'Authentication successful')
+            new ApiResponse(200, { user }, 'Authentication successful')
             );
         }
     )(req, res, next);

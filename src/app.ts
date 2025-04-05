@@ -71,54 +71,61 @@ app.use(passport.initialize());
 // middleware, ensure that `express.raw` is used for the webhook endpoint
 
 // Store timeout IDs by room name
-const roomTimeouts = new Map<string, NodeJS.Timeout>();
+// export const roomTimeouts = new Map<string, NodeJS.Timeout>();
 
-app.post('/webhook-endpoint',cors({ 
-  origin: '*', 
-  methods: ['POST'],
-  allowedHeaders: ['Authorization', 'Content-Type']
-}),express.raw({type: 'application/webhook+json'}), async (req, res) => {
-    // console.log(req)
-  try {
-    const event = await receiver.receive(req.body, req.get('Authorization'));
-    const roomName = event.room?.name;
+// app.post('/webhook-endpoint',cors({ 
+//   origin: '*', 
+//   methods: ['POST'],
+//   allowedHeaders: ['Authorization', 'Content-Type']
+// }),express.raw({type: 'application/webhook+json'}), async (req, res) => {
+//   try {
+//     const event = await receiver.receive(req.body, req.get('Authorization'));
+//     const roomName = event.room?.name;
 
-    if (!roomName) {
-      console.error('No room name in event');
-      return 
-    }
+//     if (!roomName) {
+//       console.error('No room name in event');
+//       return res.status(200).json({ success: 'true' });
+//     }
 
-    switch (event.event) {
-      case 'participant_left':
-        // Clear any existing timeout for this room
-        const timeout = setTimeout(async () => {
-          try {
-            await roomService.deleteRoom(roomName);
-            console.log(`Successfully deleted room: ${roomName}`);
-          } catch (error) {
-            console.error(`Error deleting room: ${roomName}. Error:`, error);
-          } finally {
-            roomTimeouts.delete(roomName);
-          }
-        }, 5000);
+//     switch (event.event) {
+//       case 'participant_left':
+//         // Clear any existing timeout for this room
+//         const existingTimeout = roomTimeouts.get(roomName);
+//         if (existingTimeout) {
+//           clearTimeout(existingTimeout);
+//         }
 
-        roomTimeouts.set(roomName, timeout);
-        break;
+//         // Set new timeout using room's emptyTimeout (10 minutes)
+//         const deletionTimeout = setTimeout(async () => {
+//           try {
+//             await roomService.deleteRoom(roomName);
+//             console.log(`Successfully deleted room: ${roomName}`);
+//           } catch (error) {
+//             console.error(`Error deleting room: ${roomName}. Error:`, error);
+//           } finally {
+//             roomTimeouts.delete(roomName);
+//           }
+//         }, 10 * 60 * 1000); // 10 minutes
 
-      case 'participant_joined':
-        const existingTimeout = roomTimeouts.get(roomName);
-        if (existingTimeout) {
-          clearTimeout(existingTimeout);
-          roomTimeouts.delete(roomName);
-        }
-        break;
-    }
-    return res.status(200)
+//         roomTimeouts.set(roomName, deletionTimeout);
+//         break;
 
-  } catch (error) {
-    console.error('Error processing webhook:', error);
-  }
-});
+//       case 'participant_joined':
+        
+//         const timeoutToClear = roomTimeouts.get(roomName);
+//         if (timeoutToClear) {
+//           clearTimeout(timeoutToClear);
+//           roomTimeouts.delete(roomName);
+//         }
+//         break;
+//     }
+//     return res.status(200).json({ success: true });
+
+//   } catch (error) {
+//     console.error('Error processing webhook:', error);
+//     return res.status(200).json({ success: 'true' });
+//   }
+// });
 
 
 

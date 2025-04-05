@@ -16,13 +16,22 @@ const createRoom = async (roomName : string,metadata : classSchema,forClass=fals
     try {
       const opts = {
           name: roomName,
-          emptyTimeout: 60*10, 
-          maxParticipants: 2,
+          emptyTimeout: 60*15, 
+          maxParticipants: 10,
           departureTimeout : 60*5,
           metadata : JSON.stringify(metadata)
         };
-       const room : Room = forClass ? (await roomServiceClass.createRoom(opts)) : (await roomService.createRoom(opts))
+
+       let room : Room;
        const token = generateAccessToken(roomName,forClass)
+       const allRooms : Room[] = forClass ? await roomServiceClass.listRooms([roomName]) : await roomService.listRooms([roomName])
+       if(allRooms && allRooms.length>0) {
+          room = allRooms[0]
+       }
+       else {
+          room  = forClass ? await roomServiceClass.createRoom(opts) : await roomService.createRoom(opts)
+       }
+      
       //  console.log(room)
        return {room,token}
     } catch (error) {
