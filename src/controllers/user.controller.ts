@@ -399,11 +399,13 @@ try {
         { new: true } // Return the updated document
     );
     if(!user.isOnBoarded) {
-        await User.updateOne({
-            id : user.id
-        },{
-            $set : {isOnBoarded : true}
-        })
+        await User.updateOne(
+            { _id: user._id }, 
+            {
+              $set: { isOnBoarded: true }
+            }
+        );
+          
     }
     return res.status(200).json(
         new ApiResponse(200, updatedOnboarding, "Onboarding data updated successfully")
