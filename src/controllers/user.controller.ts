@@ -421,7 +421,7 @@ try {
     await newOnboarding.save();
     if(!user.isOnBoarded) {
         await User.updateOne({
-            id : user.id
+            _id : user._id
         },{
             $set : {isOnBoarded : true}
         })
