@@ -446,11 +446,14 @@ const googleAuthCallbackHandler = (
     ) => {
     passport.authenticate(
         'google',
+        {
+            successRedirect : "https://vanii.ai",
+            failureRedirect : "https://vanii.ai/login"
+        },
         (
         err: Error | null,
         user: UserInterface | false,
         info: object | string,
-        successRedirect : "https://vanii.ai"
         ) => {
         if (err) {
             return res
