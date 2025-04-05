@@ -56,7 +56,7 @@ console.log(corsOptions)
 
 const app = express()
 
-const receiver = new WebhookReceiver(LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
+// const receiver = new WebhookReceiver(LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
 
 
 
@@ -128,8 +128,6 @@ app.use(passport.initialize());
 // });
 
 
-
-app.get("/auth/api/v1/user/google/callback", googleAuthCallbackHandler)
 
 app.use(limiter)
 
