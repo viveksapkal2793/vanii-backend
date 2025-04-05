@@ -466,17 +466,14 @@ const googleAuthCallbackHandler = (
             .json(new ApiError(401, 'Authentication failed'));
         }
         const accessToken = user.generateAccessToken();
-        return res
-            .status(200)
-            .cookie("AccessToken", `Bearer ${accessToken}`, {
-                httpOnly: true,
-                secure: NODE_ENV === 'production',
-                sameSite: 'strict',
-                maxAge: 24 * 60 * 60 * 1000 // 1 day
-            })
-            .json(
-            new ApiResponse(200, { user }, 'Authentication successful')
-            );
+        res.cookie("AccessToken", `Bearer ${accessToken}`, {
+            httpOnly: true,
+            secure: NODE_ENV === 'production',
+            sameSite: 'strict',
+            maxAge: 24 * 60 * 60 * 1000 // 1 day
+          });
+    
+        return res.redirect("https://vanii.ai");
         }
     )(req, res, next);
 };
