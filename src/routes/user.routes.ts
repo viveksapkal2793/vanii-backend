@@ -11,9 +11,6 @@ router.post("/verify",verifyOTPHandler)
 router.post("/resend-otp",resendOTPHandler)
 router.post("/login",loginHandler)
 router.post("/forgot-password",forgotPassword)
-// Initiates Google OAuth authentication
-router.get("/google", googleAuthHandler);
-router.get("/google/callback", googleAuthCallbackHandler);
 
 
 

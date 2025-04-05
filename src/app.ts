@@ -8,7 +8,7 @@ import {WebhookReceiver} from "livekit-server-sdk"
 import { LIVEKIT_API_KEY, LIVEKIT_API_SECRET, NODE_ENV } from "./constant.js"
 import { roomService } from "./livekit/configure.js"
 import passport from "passport"
-import { googleAuthCallbackHandler } from "./controllers/user.controller.js"
+import { googleAuthCallbackHandler, googleAuthHandler } from "./controllers/user.controller.js"
 
 
 
@@ -130,6 +130,13 @@ app.use(passport.initialize());
 
 
 app.use(limiter)
+
+app.get("/auth/api/v1/user/google",cors({ 
+    origin: '*', 
+    methods: ['GET']}),googleAuthHandler)
+app.get("/auth/api/v1/user/google/callback",cors({ 
+  origin: '*', 
+  methods: ['GET']}),googleAuthCallbackHandler)
 
 app.use(cors(corsOptions))
 
