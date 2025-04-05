@@ -398,19 +398,32 @@ try {
         { ...parsedBody.data }, // Using validated data
         { new: true } // Return the updated document
     );
-
+    if(!user.isOnBoarded) {
+        await User.updateOne({
+            id : user.id
+        },{
+            $set : {isOnBoarded : true}
+        })
+    }
     return res.status(200).json(
         new ApiResponse(200, updatedOnboarding, "Onboarding data updated successfully")
     );
     } else {
     // If no previous onboarding data, create a new entry
+    
     const newOnboarding = new Onboarding({
         user: user._id,
         ...parsedBody.data
     });
-
+    
     await newOnboarding.save();
-
+    if(!user.isOnBoarded) {
+        await User.updateOne({
+            id : user.id
+        },{
+            $set : {isOnBoarded : true}
+        })
+    }
     return res.status(201).json(
         new ApiResponse(201, newOnboarding, "Onboarding data created successfully")
     );
@@ -474,8 +487,10 @@ const googleAuthCallbackHandler = (
             sameSite: 'strict',
             maxAge: 24 * 60 * 60 * 1000 // 1 day
           });
-    
-        return res.redirect("https://vanii.ai/onboarding");
+        if(!user.isOnBoarded) {
+            return res.redirect("https://vanii.ai/onboarding");
+        }
+        return res.redirect("https://vanii.ai");
         }
     )(req, res, next);
 };

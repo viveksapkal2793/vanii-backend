@@ -18,7 +18,8 @@ export interface UserInterface extends Document {
     isPremium: boolean;
     signUpType: SignUpType;
     googleId?: string; 
-    email?: string
+    email?: string;
+    isOnBoarded: Boolean;
     generateAccessToken: () => string;
 }
 
@@ -30,7 +31,8 @@ const userSchema = new Schema<UserInterface>({
     phone: {
         type: String,
         unique: true,
-        sparse: true
+        sparse: true,
+        
     },
     isVerified: {
         type: Boolean,
@@ -63,6 +65,10 @@ const userSchema = new Schema<UserInterface>({
     email: {
         type: String,
         unique: true
+    },
+    isOnBoarded : {
+        type : Boolean,
+        default : false
     }
 }, { timestamps: true });
 
