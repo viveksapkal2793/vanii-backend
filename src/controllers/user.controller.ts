@@ -456,9 +456,11 @@ const googleAuthCallbackHandler = (
         info: object | string,
         ) => {
         if (err) {
-            return res
-            .status(500)
-            .json(new ApiError(500, 'An unexpected error occurred'));
+            console.log("Error in Gauth")
+            console.log(err)
+            console.log("----------------")
+            return res.redirect("https://vanii.ai/login")
+
         }
         if (!user) {
             return res
@@ -473,7 +475,7 @@ const googleAuthCallbackHandler = (
             maxAge: 24 * 60 * 60 * 1000 // 1 day
           });
     
-        return res.redirect("https://vanii.ai");
+        return res.redirect("https://vanii.ai/onboarding");
         }
     )(req, res, next);
 };
