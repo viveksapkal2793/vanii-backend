@@ -161,7 +161,6 @@ import paymentRouter from "./routes/payment.routes.js"
 app.use("/auth/api/v1/user",userRouter)
 app.use("/auth/api/v1/health-check",healthRouter)
 app.use("/auth/api/v1/livekit",liveKitRouter)
-app.use("/auth/api/v1/livekit",liveKitRouter)
 app.use("/auth/api/v1/payment",paymentRouter)
 app.use("/auth/api/v1/user",userRouter)
 

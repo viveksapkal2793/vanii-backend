@@ -121,14 +121,14 @@ const requestRoomForClass = async(req : Request, res : Response) => {
                 new ApiResponse(400,{},"Incorrect data format")
             )
         }
-        metadata["userId"] = userId
+        metadata["userId"] = userId.toString()
         const {room, token} : {room : Room , token : AccessToken} = await createRoom(user._id.toString(),metadata,true)
         // console.log(room)
         token.addGrant({ roomJoin: true, room: room.name, canPublish: true,
             canPublishData: true, });
         // await performRoomOperations(room)
         // console.log(token)
-        console.log(token)
+        // console.log(token)
         return res.status(200).json(
             new ApiResponse(200, {
             roomName: room,

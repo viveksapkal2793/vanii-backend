@@ -11,34 +11,68 @@ interface classSchema {
 }
 
 
-const createRoom = async (roomName : string,metadata : classSchema,forClass=false) => {
-  // console.log(roomName)
-    try {
-      const opts = {
-          name: roomName,
-          emptyTimeout: 60*15, 
-          maxParticipants: 10,
-          departureTimeout : 60*5,
-          metadata : JSON.stringify(metadata)
-        };
+const allKeysEqual = (obj1: classSchema, obj2: classSchema): boolean => {
+  const keys1 = Object.keys(obj1) as (keyof classSchema)[]
+  const keys2 = Object.keys(obj2) as (keyof classSchema)[]
 
-       let room : Room;
-       const token = generateAccessToken(roomName,forClass)
-       const allRooms : Room[] = forClass ? await roomServiceClass.listRooms([roomName]) : await roomService.listRooms([roomName])
-       if(allRooms && allRooms.length>0) {
-          room = allRooms[0]
-       }
-       else {
-          room  = forClass ? await roomServiceClass.createRoom(opts) : await roomService.createRoom(opts)
-       }
-      
-      //  console.log(room)
-       return {room,token}
-    } catch (error) {
-        console.log(error)
-        throw error
+  if (keys1.length !== keys2.length) return false;
+
+  for (const key of keys1) {
+    if (!(key in obj2) || obj1[key] !== obj2[key]) {
+      return false;
     }
-}  
+  }
+
+  return true;
+};
+
+const createRoom = async (roomName: string, metadata: classSchema, forClass = false) => {
+  try {
+    const opts = {
+      name: roomName,
+      emptyTimeout: 60 * 15,
+      maxParticipants: 10,
+      departureTimeout: 60 * 5,
+      metadata: JSON.stringify(metadata),
+    };
+
+    const token = generateAccessToken(roomName, forClass);
+
+    const service = forClass ? roomServiceClass : roomService;
+
+    let room: Room;
+    const allRooms: Room[] = await service.listRooms([roomName]);
+
+    if (allRooms.length > 0) {
+      room = allRooms[0];
+
+      try {
+        const existingMetadata: classSchema = JSON.parse(room.metadata);
+        // console.log(existingMetadata,metadata)
+        // console.log(room)
+        if (allKeysEqual(existingMetadata, metadata)) {
+          // console.log("Room already exists");
+          // console.log(room);
+          return { room, token };
+        }
+      } catch (e) {
+        console.warn("Failed to parse existing room metadata:", e);
+        // Proceed to recreate the room
+      }
+
+      // If metadata doesn't match or can't be parsed, recreate the room
+      room = await service.createRoom(opts);
+    } else {
+      room = await service.createRoom(opts);
+    }
+
+    return { room, token };
+  } catch (error) {
+    console.error("Failed to create or fetch room:", error);
+    throw error;
+  }
+};
+  
 
 const performRoomOperations = async (room : Room) => {
    
