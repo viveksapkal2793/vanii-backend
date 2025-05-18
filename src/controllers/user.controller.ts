@@ -60,7 +60,8 @@ const registerUserHandler = async (req: Request, res: Response) => {
                 fullname,
                 phone,
                 password: hashedPassword,
-                voice
+                voice,
+                signUpType: SignUpType.PHONE
             });
             existingUser = await User.findById(newUser._id).select("-password");
         }
