@@ -48,7 +48,7 @@ const createRoom = async (roomName: string, metadata: classSchema, forClass = fa
 
       try {
         const existingMetadata: classSchema = JSON.parse(room.metadata);
-        // console.log(existingMetadata,metadata)
+        console.log(existingMetadata,metadata)
         // console.log(room)
         if (allKeysEqual(existingMetadata, metadata)) {
           // console.log("Room already exists");
@@ -61,6 +61,11 @@ const createRoom = async (roomName: string, metadata: classSchema, forClass = fa
       }
 
       // If metadata doesn't match or can't be parsed, recreate the room
+      try {
+        await service.deleteRoom(roomName);
+      } catch (error) {
+        console.log(error)
+      }
       room = await service.createRoom(opts);
     } else {
       room = await service.createRoom(opts);
