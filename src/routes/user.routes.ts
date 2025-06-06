@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { registerUserHandler, verifyOTPHandler, resendOTPHandler, loginHandler, sessionHandler, getAllSessions, getUserProfile, logoutHandler, forgotPassword,postReview, postOnboarding, googleAuthHandler, googleAuthCallbackHandler } from "../controllers/user.controller.js";
+import { registerUserHandler, verifyOTPHandler, resendOTPHandler, loginHandler, getUserProfile, logoutHandler, forgotPassword,postReview, postOnboarding, googleAuthHandler, googleAuthCallbackHandler } from "../controllers/user.controller.js";
 import {verificationMiddleware} from "../middlewares/verifyUser.js"
 
 
@@ -17,9 +17,9 @@ router.post("/forgot-password",forgotPassword)
 
 
 // secureRoutes
-router.post("/create-session",verificationMiddleware,sessionHandler)
+// router.post("/create-session",verificationMiddleware,sessionHandler)
 router.post("/logout",verificationMiddleware,logoutHandler)
-router.get("/get-sessions",verificationMiddleware,getAllSessions)
+// router.get("/get-sessions",verificationMiddleware,getAllSessions)
 router.get("/get-user",verificationMiddleware,getUserProfile)
 router.post("/post-review",verificationMiddleware,postReview)
 router.post("/post-onboarding",verificationMiddleware, postOnboarding)

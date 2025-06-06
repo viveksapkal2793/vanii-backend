@@ -4,7 +4,8 @@ import { Room,WebhookReceiver } from "livekit-server-sdk";
 
 
 interface classSchema {
-  userId : string
+  userId : string,
+  sessionId : string,
   standard? : number,
   subject? : string,
   chapter? : string
@@ -37,12 +38,12 @@ const createRoom = async (roomName: string, metadata: classSchema, forClass = fa
     };
 
     const token = generateAccessToken(roomName, forClass);
-
+    
     const service = forClass ? roomServiceClass : roomService;
 
     let room: Room;
     const allRooms: Room[] = await service.listRooms([roomName]);
-
+    console.log(allRooms.length)
     if (allRooms.length > 0) {
       room = allRooms[0];
 
@@ -70,7 +71,7 @@ const createRoom = async (roomName: string, metadata: classSchema, forClass = fa
     } else {
       room = await service.createRoom(opts);
     }
-
+    console.log(token)
     return { room, token };
   } catch (error) {
     console.error("Failed to create or fetch room:", error);

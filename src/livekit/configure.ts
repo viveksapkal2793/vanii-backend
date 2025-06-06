@@ -21,6 +21,9 @@ async function initializeRoomServiceForClass() {
 
 
 function generateAccessToken(userId : string, forClass=false) {
+  console.log("In generate access token")
+  console.log(forClass)
+  console.log(LIVEKIT_API_KEY,LIVEKIT_API_SECRET)
   return new AccessToken(forClass ? LIVEKIT_API_KEY_CLASS : LIVEKIT_API_KEY,forClass ? LIVEKIT_API_SECRET_CLASS :LIVEKIT_API_SECRET,{
     identity : userId,
     ttl : '30m'

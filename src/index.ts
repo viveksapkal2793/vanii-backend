@@ -8,7 +8,7 @@ import { initializeRoomService, initializeRoomServiceForClass } from "./livekit/
 
 
 
-const port = PORT || 8000
+const port = PORT || 8080
 
 
 

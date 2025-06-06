@@ -1,4 +1,4 @@
-import { User,Session,Review,Onboarding } from "../models/user.Schema.js";
+import { User,Review,Onboarding } from "../models/user.Schema.js";
 import { Request, Response, NextFunction } from "express";
 import ApiResponse from "../utils/apiResponse.js";
 import ApiError from "../utils/apiError.js";
@@ -286,45 +286,7 @@ const getUserProfile = async (req : Request , res: Response) => {
 }
 
 
-const sessionHandler = async (req: Request, res: Response) => {
-    try {
-            const user = req.user
-            const session = Session.create({
-                user : user._id
-            })
-            return new ApiResponse(200,{session},"Session created successfully")
-        } 
-    catch (error: any) {
-        console.log("Error in sessionHandler:", error.message);
-        return res.status(500).json(
-            new ApiError(500, "Error from backend", error.message)
-        );
-    }
-};
 
-const getAllSessions = async (req: Request, res: Response) => {
-    try {
-        const user = req.user;
-        if (!user) {
-            return res.status(403).json(
-                new ApiError(403, "User not authenticated")
-            );
-        }
-
-        const sessions = Session.find({
-            user : user._id
-        })
-
-        return res.status(200).json(
-            new ApiResponse(200, { sessions }, "Sessions retrieved successfully")
-        );
-    } catch (error: any) {
-        console.log("Error in getAllSessions:", error.message);
-        return res.status(500).json(
-            new ApiError(500, "Error from backend", error.message)
-        );
-    }
-};
 
 
 
@@ -498,4 +460,4 @@ const googleAuthCallbackHandler = (
     )(req, res, next);
 };
 
-export { registerUserHandler, verifyOTPHandler, resendOTPHandler , loginHandler, logoutHandler, sessionHandler, getAllSessions, getUserProfile, forgotPassword, postReview, postOnboarding, googleAuthHandler, googleAuthCallbackHandler };
+export { registerUserHandler, verifyOTPHandler, resendOTPHandler , loginHandler, logoutHandler, getUserProfile, forgotPassword, postReview, postOnboarding, googleAuthHandler, googleAuthCallbackHandler };

@@ -5,7 +5,7 @@ dotenv.config({path : "./.env"})
 
 const DB_NAME = "VaniiWeb"
 const CORS_ORIGIN=process.env.CORS_ORIGIN
-const PORT=4000
+const PORT=process.env.PORT || 8080
 const MONGODB_URI=process.env.MONGODB_URI
 const ACCESS_TOKEN_SECRET=process.env.ACCESS_TOKEN_SECRET
 const ACCESS_TOKEN_EXPIRY=process.env.ACCESS_TOKEN_EXPIRY

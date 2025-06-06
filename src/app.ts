@@ -29,10 +29,14 @@ let corsOptions
 if(origins !== '*') {
     origin = origins.split(',')
     corsOptions = {
-        origin: function (origin : any, callback : any) {
-          if (origins.indexOf(origin) !== -1) {
+        origin: function (requestOrigin : any, callback : any) {
+          // Allow requests with no origin (like mobile apps or curl requests)
+          if (!requestOrigin) return callback(null, true);
+
+          if (origin.indexOf(requestOrigin) !== -1) {
             callback(null, true)
           } else {
+            console.log('CORS blocked origin:', requestOrigin, 'Allowed origins:', origin);
             callback(new Error('Not allowed by CORS'))
           }
         },
@@ -157,12 +161,15 @@ import userRouter from "./routes/user.routes.js";
 import healthRouter from "./routes/health.routes.js"
 import liveKitRouter from "./routes/livekit.routes.js"
 import paymentRouter from "./routes/payment.routes.js"
+import feedbackRouter from "./routes/feedbackRoutes.js"
+import sessionRouter from "./routes/session.routes.js"
 
 app.use("/auth/api/v1/user",userRouter)
 app.use("/auth/api/v1/health-check",healthRouter)
 app.use("/auth/api/v1/livekit",liveKitRouter)
 app.use("/auth/api/v1/payment",paymentRouter)
-app.use("/auth/api/v1/user",userRouter)
+app.use("/auth/api/v1/feedback", feedbackRouter)
+app.use("/auth/api/v1/sessions", sessionRouter)
 
 
 

@@ -135,13 +135,13 @@ const reviewSchema = new Schema<ReviewInterface>({
 })
 
 
-const sessionSchema = new Schema<SessionInterface>({
-    user: {
-        type: Schema.Types.ObjectId,
-        ref: 'User',
-        required: true
-    }
-}, { timestamps: true });
+// const sessionSchema = new Schema<SessionInterface>({
+//     user: {
+//         type: Schema.Types.ObjectId,
+//         ref: 'User',
+//         required: true
+//     }
+// }, { timestamps: true });
 
 interface OnboardingInterface extends Document {
     user: mongoose.Types.ObjectId;
@@ -200,6 +200,6 @@ const onboardingSchema = new Schema<OnboardingInterface>({
     }
 }, { timestamps: true });
 
-export const Session = mongoose.model<SessionInterface>("Session", sessionSchema);
+// export const Session = mongoose.model<SessionInterface>("Session", sessionSchema);
 export const Onboarding = mongoose.model<OnboardingInterface>("Onboarding", onboardingSchema);
 export const Review = mongoose.model<ReviewInterface>("Review", reviewSchema);

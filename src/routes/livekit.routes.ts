@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { verificationMiddleware } from "../middlewares/verifyUser.js";
-import { requestRoom,requestDemoRoom,deleteDemoRoom,requestRoomForClass } from "../controllers/livekit.controller.js";
+import { requestRoom,requestRoomForClass, joinRoom } from "../controllers/livekit.controller.js";
 import rateLimit from "express-rate-limit";
 import ApiError from "../utils/apiError.js";
 
@@ -18,10 +18,12 @@ const limiter = rateLimit({
 
 // secured routes
 router.get("/create-room",verificationMiddleware,requestRoom)
-router.get("/create-demo-room",limiter,requestDemoRoom)
-router.get("/delete-room",deleteDemoRoom)
-router.get("/delete-room",verificationMiddleware,deleteDemoRoom)
+router.post("/create-room",verificationMiddleware,requestRoom) // Support POST for continue session
+// router.get("/create-demo-room",limiter,requestDemoRoom)
+// router.get("/delete-room",deleteDemoRoom)
+// router.get("/delete-room",verificationMiddleware,deleteDemoRoom)
 router.post("/create-study-room",verificationMiddleware,requestRoomForClass)
+router.post("/join-room",verificationMiddleware,joinRoom)
 
 
 
