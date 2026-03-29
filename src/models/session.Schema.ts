@@ -36,12 +36,22 @@ const sessionSchema = new Schema<ISession>({
     timestamp: { type: Date, default: Date.now }
   }],
   chatHistory: [{
-    message: { type: String, required: true },
-    sender: { type: String, required: true },
+    message: { type: String, required: false },
+    sender: { type: String, required: false },
     timestamp: { type: Date, default: Date.now }
   }]
 }, {
   timestamps: true
+});
+
+// Pre-save hook to clean up invalid chatHistory entries
+sessionSchema.pre('save', function(next) {
+  if (this.chatHistory && this.chatHistory.length > 0) {
+    this.chatHistory = this.chatHistory.filter((msg: any) => 
+      msg && msg.message && msg.sender
+    ) as any;
+  }
+  next();
 });
 
 // Indexes for better query performance

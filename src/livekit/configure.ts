@@ -3,30 +3,45 @@ import { LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_URL, LIVEKIT_URL_CLASS, LI
 import crypto from "crypto"
 
 
-console.log(LIVEKIT_API_KEY)
-console.log(LIVEKIT_API_SECRET)
-console.log(LIVEKIT_URL)
 let roomService: RoomServiceClient;
 let roomServiceClass: RoomServiceClient
 
 async function initializeRoomService() {
   const { RoomServiceClient } = await import('livekit-server-sdk');
-  roomService = new RoomServiceClient(LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
+  try {
+    roomService = new RoomServiceClient(LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET);
+    console.log('[LEARNING] RoomService initialized with URL:', LIVEKIT_URL);
+  } catch (error) {
+    console.error('[LEARNING] Failed to initialize RoomService:', error);
+  }
 }
 
 async function initializeRoomServiceForClass() {
   const { RoomServiceClient } = await import('livekit-server-sdk');
-  roomServiceClass = new RoomServiceClient(LIVEKIT_URL_CLASS, LIVEKIT_API_KEY_CLASS, LIVEKIT_API_SECRET_CLASS);
+  try {
+    roomServiceClass = new RoomServiceClient(LIVEKIT_URL_CLASS, LIVEKIT_API_KEY_CLASS, LIVEKIT_API_SECRET_CLASS);
+    console.log('[CLASS] RoomServiceClass initialized with URL:', LIVEKIT_URL_CLASS);
+  } catch (error) {
+    console.error('[CLASS] Failed to initialize RoomServiceClass:', error);
+  }
 }
 
 
 function generateAccessToken(userId : string, forClass=false) {
-  console.log("In generate access token")
-  console.log(forClass)
-  console.log(LIVEKIT_API_KEY,LIVEKIT_API_SECRET)
-  return new AccessToken(forClass ? LIVEKIT_API_KEY_CLASS : LIVEKIT_API_KEY,forClass ? LIVEKIT_API_SECRET_CLASS :LIVEKIT_API_SECRET,{
-    identity : userId,
-    ttl : '30m'
+  console.log(`[${forClass ? 'CLASS' : 'LEARNING'}] Generating access token for user: ${userId}`)
+  const apiKey = forClass ? LIVEKIT_API_KEY_CLASS : LIVEKIT_API_KEY;
+  const apiSecret = forClass ? LIVEKIT_API_SECRET_CLASS : LIVEKIT_API_SECRET;
+  
+  if (!apiKey || !apiSecret) {
+    console.error(`[${forClass ? 'CLASS' : 'LEARNING'}] Missing API credentials!`, {
+      apiKeySet: !!apiKey,
+      apiSecretSet: !!apiSecret
+    });
+  }
+  
+  return new AccessToken(apiKey, apiSecret, {
+    identity: userId,
+    ttl: '30m'
   })
 }
 

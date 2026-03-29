@@ -86,7 +86,8 @@ const requestRoom = async(req : Request, res : Response) => {
             new ApiResponse(200, {
                 room: room,
                 token: await token.toJwt(),
-                sessionId: session._id?.toString()
+                sessionId: session._id?.toString(),
+                livekitUrl: process.env.LIVEKIT_URL
             }, continueSession ? "New session created with previous context" : "Room created successfully")
         );
     } catch (error : any) {
@@ -243,17 +244,23 @@ const requestRoomForClass = async(req : Request, res : Response) => {
             canPublishData: true
         });
 
+        const responseData = {
+            room: room,
+            token: await token.toJwt(),
+            sessionId: session._id?.toString(),
+            livekitUrl: process.env.LIVEKIT_URL_CLASS
+        };
+
+        console.log(`[CLASS] Sending response with livekitUrl: ${responseData.livekitUrl}`);
+
         return res.status(200).json(
-            new ApiResponse(200, {
-                room: room,
-                token: await token.toJwt(),
-                sessionId: session._id?.toString()
-            }, continueSession ? "New class session created with previous context" : "Room created successfully")
+            new ApiResponse(200, responseData, continueSession ? "New class session created with previous context" : "Room created successfully")
         );
     } catch (error : any) {
-        console.error(`Error in creating room ${error.message}`)
+        console.error(`[CLASS] Error in creating room: ${error.message}`)
+        console.error(`[CLASS] Full error:`, error)
         return res.status(500).json(
-            new ApiError(500,"Error from backend")
+            new ApiError(500, error.message || "Error from backend")
         )
     }
 }
@@ -324,7 +331,8 @@ const joinRoom = async(req: Request, res: Response) => {
                     name: roomName,
                     sid: roomName
                 },
-                session: session
+                session: session,
+                livekitUrl: session.sessionType === "class" ? process.env.LIVEKIT_URL_CLASS : process.env.LIVEKIT_URL
             }, "Successfully joined existing room")
         );
 

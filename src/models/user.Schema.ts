@@ -64,7 +64,8 @@ const userSchema = new Schema<UserInterface>({
     },
     email: {
         type: String,
-        unique: true
+        unique: true,
+        sparse: true
     },
     isOnBoarded : {
         type : Boolean,

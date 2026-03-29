@@ -31,9 +31,9 @@ const createRoom = async (roomName: string, metadata: classSchema, forClass = fa
   try {
     const opts = {
       name: roomName,
-      emptyTimeout: 60 * 15,
+      emptyTimeout: 60 * 5,
       maxParticipants: 10,
-      departureTimeout: 60 * 5,
+      departureTimeout: 60 * 2,
       metadata: JSON.stringify(metadata),
     };
 
@@ -41,40 +41,51 @@ const createRoom = async (roomName: string, metadata: classSchema, forClass = fa
     
     const service = forClass ? roomServiceClass : roomService;
 
+    if (!service) {
+      throw new Error(`LiveKit ${forClass ? 'class' : 'learning'} service not initialized`);
+    }
+
     let room: Room;
     const allRooms: Room[] = await service.listRooms([roomName]);
-    console.log(allRooms.length)
+    console.log(`[${forClass ? 'CLASS' : 'LEARNING'}] Rooms found: ${allRooms.length}`);
+    
     if (allRooms.length > 0) {
       room = allRooms[0];
 
       try {
         const existingMetadata: classSchema = JSON.parse(room.metadata);
-        console.log(existingMetadata,metadata)
-        // console.log(room)
+        console.log(`[${forClass ? 'CLASS' : 'LEARNING'}] Existing metadata:`, existingMetadata);
+        console.log(`[${forClass ? 'CLASS' : 'LEARNING'}] New metadata:`, metadata);
+        
         if (allKeysEqual(existingMetadata, metadata)) {
-          // console.log("Room already exists");
-          // console.log(room);
+          console.log(`[${forClass ? 'CLASS' : 'LEARNING'}] Room already exists with matching metadata`);
           return { room, token };
         }
       } catch (e) {
-        console.warn("Failed to parse existing room metadata:", e);
-        // Proceed to recreate the room
+        console.warn(`[${forClass ? 'CLASS' : 'LEARNING'}] Failed to parse existing room metadata:`, e);
       }
 
       // If metadata doesn't match or can't be parsed, recreate the room
       try {
         await service.deleteRoom(roomName);
+        console.log(`[${forClass ? 'CLASS' : 'LEARNING'}] Deleted existing room: ${roomName}`);
       } catch (error) {
-        console.log(error)
+        console.log(`[${forClass ? 'CLASS' : 'LEARNING'}] Error deleting room:`, error);
       }
       room = await service.createRoom(opts);
     } else {
+      console.log(`[${forClass ? 'CLASS' : 'LEARNING'}] Creating new room: ${roomName}`);
       room = await service.createRoom(opts);
     }
-    console.log(token)
+    
+    console.log(`\n\n[${forClass ? 'CLASS' : 'LEARNING'}] Room created successfully:`);
+    console.log("-------------");
+    console.log(opts);
+    console.log("-------------\n\n");
+    
     return { room, token };
   } catch (error) {
-    console.error("Failed to create or fetch room:", error);
+    console.error(`[${forClass ? 'CLASS' : 'LEARNING'}] Failed to create or fetch room:`, error);
     throw error;
   }
 };

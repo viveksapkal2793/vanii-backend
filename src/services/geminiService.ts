@@ -1,7 +1,9 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import Groq from 'groq-sdk';
 
-// Initialize Gemini API
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
+// Initialize Groq API
+const groq = new Groq({
+    apiKey: process.env.GROQ_API_KEY || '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',
+});
 
 export interface ChatMessage {
     role: 'user' | 'assistant';
@@ -16,11 +18,9 @@ export interface SessionContext {
 }
 
 export class GeminiService {
-    private model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash-lite' });
-
     async generateFeedback(chatHistory: ChatMessage[], context?: SessionContext): Promise<string> {
         try {
-            // Format chat history for Gemini
+            // Format chat history for Groq
             const formattedHistory = chatHistory.map(msg =>
                 `${msg.role === 'user' ? 'User' : 'Assistant'}: ${msg.content}`
             ).join('\n');
@@ -61,9 +61,20 @@ ${formattedHistory}
 
 Analyze this conversation as an English tutor and provide constructive, encouraging feedback that helps the learner improve their English skills. The feedback should be specific, actionable, and motivating. Response must be valid JSON only.`;
 
-            const result = await this.model.generateContent(prompt);
-            const response = result.response;
-            return response.text();
+            const message = await groq.chat.completions.create({
+                messages: [
+                    {
+                        role: 'user',
+                        content: prompt,
+                    },
+                ],
+                model: 'llama-3.3-70b-versatile',
+                temperature: 0.7,
+                max_tokens: 1024,
+            });
+
+            const response = message.choices[0]?.message?.content || '';
+            return response;
         } catch (error) {
             console.error('Error generating feedback:', error);
             throw new Error('Failed to generate feedback');

@@ -10,7 +10,7 @@ const connectDB = async () => {
         
         console.log("MongoDb connected successfully", connectionInstance.connection.host);
     } catch (error) {
-        console.error("Error in database connection:", error instanceof mongoose.Error);
+        console.error("Error in database connection:", error);
         process.exit(1);
     }
 };

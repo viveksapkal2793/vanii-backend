@@ -5,7 +5,9 @@ import {rateLimit} from "express-rate-limit"
 import ApiError from "./utils/apiError.js"
 import { CORS_ORIGIN } from "./constant.js"
 import passport from "passport"
+import session from "express-session"
 import { googleAuthCallbackHandler, googleAuthHandler } from "./controllers/user.controller.js"
+import "./auth/passport.js" // Import passport configuration
 
 
 
@@ -65,7 +67,19 @@ const app = express()
 
 
 
+// Session configuration for passport
+app.use(session({
+  secret: process.env.SESSION_SECRET || 'your-secret-key',
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 24 * 60 * 60 * 1000 // 24 hours
+  }
+}));
+
 app.use(passport.initialize());
+app.use(passport.session());
 
 // In order to use the validator, WebhookReceiver must have access to the raw
 // POSTed string (instead of a parsed JSON object). If you are using express
@@ -132,12 +146,17 @@ app.use(passport.initialize());
 
 app.use(limiter)
 
-app.get("/auth/api/v1/user/google",cors({ 
-    origin: '*', 
-    methods: ['GET']}),googleAuthHandler)
-app.get("/auth/api/v1/user/google/callback",cors({ 
-  origin: '*', 
-  methods: ['GET']}),googleAuthCallbackHandler)
+app.get("/auth/api/v1/user/google", cors({
+    origin: ['https://vanii.ai', 'https://www.vanii.ai', 'http://localhost:3000'],
+    methods: ['GET'],
+    credentials: true
+}), googleAuthHandler)
+
+app.get("/auth/api/v1/user/google/callback", cors({
+    origin: ['https://vanii.ai', 'https://www.vanii.ai', 'http://localhost:3000'],
+    methods: ['GET'],
+    credentials: true
+}), googleAuthCallbackHandler)
 
 app.use(cors(corsOptions))
 

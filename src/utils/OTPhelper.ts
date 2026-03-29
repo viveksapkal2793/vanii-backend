@@ -27,7 +27,7 @@ const sendOTP = async (phone: string) => {
     const data: RequestData = {
         phoneNumber: phone,
         otpLength: 6,
-        channel: 'WHATSAPP',
+        channel: 'SMS',
         expiry: 600
     };
 
